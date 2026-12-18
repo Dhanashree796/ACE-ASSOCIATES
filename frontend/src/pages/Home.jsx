@@ -85,10 +85,10 @@ export function Home() {
                 </div>
                 <div className="col-span-2 sm:col-span-1">
                   <dt className="text-xs font-medium uppercase tracking-wider text-charcoal-400">
-                    Industrial Clients
+                    Valued Customers
                   </dt>
                   <dd className="mt-1 text-2xl font-bold text-brand-400">
-                    20+ Served
+                    {CLIENTS_LIST.length} Listed
                   </dd>
                 </div>
               </dl>
@@ -357,11 +357,11 @@ export function Home() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <SectionHeading
               eyebrow="Our Clientele"
-              title="Trusted by Industrial Leaders"
-              subtitle="Proudly supporting 20+ manufacturing, foundry, and engineering organizations."
+              title="Valued Industrial Customers"
+              subtitle={`Supporting ${CLIENTS_LIST.length} manufacturing, foundry, and engineering organizations listed in our company profile.`}
             />
             <Button to="/clients" variant="outline" className="shrink-0">
-              View All 20 Clients
+              View All {CLIENTS_LIST.length} Clients
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
@@ -369,10 +369,13 @@ export function Home() {
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {featuredClients.map((client) => (
               <div
-                key={client}
-                className="flex items-center rounded-lg border border-charcoal-200 bg-charcoal-50 px-5 py-4 text-sm font-semibold text-charcoal-900 transition-colors hover:border-brand-400 hover:bg-brand-50/40"
+                key={client.id}
+                className="flex flex-col justify-center rounded-lg border border-charcoal-200 bg-charcoal-50 px-5 py-4 transition-colors hover:border-brand-400 hover:bg-brand-50/40"
               >
-                {client}
+                <p className="text-sm font-semibold text-charcoal-900">
+                  {client.name}
+                </p>
+                <p className="mt-1 text-xs text-charcoal-600">{client.city}</p>
               </div>
             ))}
           </div>
