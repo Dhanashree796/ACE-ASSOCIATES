@@ -141,26 +141,14 @@ export function Gallery() {
               </h2>
             </Card>
           ) : (
-            <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3 items-start">
               {filteredItems.map((item, idx) => {
-                const spanClass =
-                  filteredItems.length === 1
-                    ? 'lg:col-span-10 lg:col-start-2'
-                    : item.orientation === 'landscape'
-                      ? 'lg:col-span-7'
-                      : 'lg:col-span-5';
-
-                const aspectClass =
-                  item.orientation === 'landscape'
-                    ? 'aspect-[3/2]'
-                    : 'aspect-[3/4]';
-
                 return (
                   <Card
                     key={item.id}
                     padding="none"
                     hoverable
-                    className={`overflow-hidden group ${spanClass}`}
+                    className="overflow-hidden group"
                   >
                     <button
                       type="button"
@@ -169,7 +157,7 @@ export function Gallery() {
                       className="block w-full text-left cursor-pointer"
                     >
                       <div
-                        className={`relative w-full overflow-hidden border-b border-charcoal-200 bg-white p-3 sm:p-4 ${aspectClass}`}
+                        className="relative w-full overflow-hidden border-b border-charcoal-200 bg-white p-3 sm:p-4 aspect-[3/4]"
                       >
                         <IndustrialImage
                           src={item.image}

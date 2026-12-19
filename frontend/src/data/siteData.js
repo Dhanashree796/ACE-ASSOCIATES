@@ -1,5 +1,6 @@
-import devices1Img from '../assets/gallary/devices1.png';
-import devices2Img from '../assets/gallary/devices2.png';
+import devices1Img from '../assets/gallery/devices1.png';
+import devices2Img from '../assets/gallery/devices2.png';
+import devices3Img from '../assets/gallery/devices3.png';
 
 export const SERVICES_DATA = [
   {
@@ -186,6 +187,7 @@ export const GALLERY_CATEGORIES = [
   { id: 'all', label: 'All Images' },
   { id: 'cnc-systems', label: 'CNC Systems & Drives' },
   { id: 'automation-spares', label: 'Automation Spares & Interlocks' },
+  { id: 'workshop-infrastructure', label: 'Workshop Infrastructure' },
 ];
 
 export const GALLERY_ITEMS = [
@@ -204,12 +206,23 @@ export const GALLERY_ITEMS = [
     id: 'gal-cnc-systems',
     category: 'cnc-systems',
     categoryLabel: 'CNC Systems & Drives',
-    orientation: 'landscape',
+    orientation: 'portrait',
     title: 'CNC Controllers, Drives, Motors & Automation Components',
     caption:
       'Collective showcase of FANUC, FAGOR, SIEMENS, and Fuji Electric drives and controllers alongside VFDs, encoders, MPGs, SMPS, transformers, relay cards, rotary tables, and cables.',
     alt: 'CNC Controllers, Servo Drives, Motors, VFDs, Encoders, and Automation Components',
     image: devices2Img,
+  },
+  {
+    id: 'gal-workshop-infrastructure',
+    category: 'workshop-infrastructure',
+    categoryLabel: 'Workshop Infrastructure',
+    orientation: 'portrait',
+    title: 'Workshop Equipment & Automation Setup',
+    caption:
+      'Complete workshop setup showing industrial automation equipment, control panels, and machinery infrastructure at the ACE ASSOCIATES facility in Gokulshirgaon, Kolhapur.',
+    alt: 'Workshop Equipment and Automation Setup at ACE ASSOCIATES',
+    image: devices3Img,
   },
 ];
 
