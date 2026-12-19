@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Trash2, Edit2, Eye, ToggleLeft, ToggleRight } from 'lucide-react';
 import {
   Badge,
   Button,
   Card,
   Container,
+  Modal,
   PageHero,
   SectionHeading,
 } from '../../components/common';
@@ -61,7 +62,6 @@ export function GalleryAdmin() {
   const [imageFiles, setImageFiles] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [imagesToDelete, setImagesToDelete] = useState(new Set());
-  const formRef = useRef(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -91,7 +91,6 @@ export function GalleryAdmin() {
     setImagePreviews([]);
     setImagesToDelete(new Set());
     setFormError(null);
-    formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const openEdit = async (id) => {
@@ -118,7 +117,6 @@ export function GalleryAdmin() {
         }))
       );
       setImagesToDelete(new Set());
-      formRef.current?.scrollIntoView({ behavior: 'smooth' });
     } catch (err) {
       setFormError(err.message || 'Failed to load gallery item');
     }
@@ -265,17 +263,13 @@ export function GalleryAdmin() {
         }}
       />
 
-      {formMode && (
-        <Card padding="lg" className="mt-8 max-w-2xl" ref={formRef}>
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-charcoal-950">
-              {formMode === 'create' ? 'Add New Gallery Item' : 'Edit Gallery Item'}
-            </h2>
-            <Button variant="ghost" size="sm" onClick={closeForm}>
-              Cancel
-            </Button>
-          </div>
-
+      {formMode !== null && (
+        <Modal
+          isOpen={formMode !== null}
+          onClose={closeForm}
+          title={formMode === 'create' ? 'Add New Gallery Item' : 'Edit Gallery Item'}
+          loading={formLoading}
+        >
           {formError && (
             <div className="mb-4 p-3 rounded-md border border-red-200 bg-red-50 text-red-900 text-sm">
               {formError}
@@ -432,7 +426,7 @@ export function GalleryAdmin() {
               </Button>
             </div>
           </form>
-        </Card>
+        </Modal>
       )}
 
       <ConfirmDialog

@@ -33,6 +33,7 @@ const DOCUMENT_POLICY = {
 
 export const UPLOAD_POLICIES = {
   products: { ...IMAGE_POLICY, visibility: 'public' },
+  services: { ...IMAGE_POLICY, visibility: 'public' },
   gallery: { ...IMAGE_POLICY, visibility: 'public' },
   clients: { ...IMAGE_POLICY, visibility: 'public' },
   resumes: { ...RESUME_POLICY, visibility: 'private' },

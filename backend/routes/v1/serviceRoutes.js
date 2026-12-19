@@ -15,7 +15,7 @@ import { csrfOriginCheck } from '../../middleware/security.js';
 import { createUploader } from '../../middleware/upload.js';
 
 const router = Router();
-const serviceUpload = createUploader('products');
+const serviceUpload = createUploader('services');
 
 const slugify = (text) =>
   String(text || '')

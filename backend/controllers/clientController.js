@@ -32,7 +32,7 @@ const toClientResponse = (req, client) => {
 };
 
 export const listClients = asyncHandler(async (req, res) => {
-  const result = await getClients({ ...req.query, forPublic: true });
+  const result = await getClients({ ...req.query });
   const data = result.data.map((c) => toClientResponse(req, c));
   return sendSuccess(res, 200, { ...result, data }, 'Clients retrieved successfully');
 });

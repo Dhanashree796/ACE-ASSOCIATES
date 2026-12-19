@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Trash2, Edit2, Eye } from 'lucide-react';
 import {
   Badge,
   Button,
   Card,
   Container,
+  Modal,
   PageHero,
   SectionHeading,
 } from '../../components/common';
@@ -55,7 +56,6 @@ export function Services() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
-  const formRef = useRef(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -84,7 +84,6 @@ export function Services() {
     setImageFile(null);
     setImagePreview(null);
     setFormError(null);
-    formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const openEdit = async (id) => {
@@ -105,7 +104,6 @@ export function Services() {
       });
       setImageFile(null);
       setImagePreview(s.image ? s.image.url : null);
-      formRef.current?.scrollIntoView({ behavior: 'smooth' });
     } catch (err) {
       setFormError(err.message || 'Failed to load service');
     }
@@ -141,7 +139,10 @@ export function Services() {
     formDataObj.append('shortDescription', formData.shortDescription);
     formDataObj.append('fullDescription', formData.fullDescription);
     if (formData.benefits.trim()) {
-      formDataObj.append('benefits', formData.benefits.split('\n').filter(Boolean).join(','));
+      const benefitsArray = formData.benefits.split('\n').filter(Boolean);
+      benefitsArray.forEach((benefit) => {
+        formDataObj.append('benefits', benefit);
+      });
     }
     formDataObj.append('isActive', String(formData.isActive));
     formDataObj.append('displayOrder', String(formData.displayOrder));
@@ -243,17 +244,13 @@ export function Services() {
       />
 
       {/* Create/Edit Form */}
-      {formMode && (
-        <Card padding="lg" className="mt-8 max-w-2xl" ref={formRef}>
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-charcoal-950">
-              {formMode === 'create' ? 'Add New Service' : 'Edit Service'}
-            </h2>
-            <Button variant="ghost" size="sm" onClick={closeForm}>
-              Cancel
-            </Button>
-          </div>
-
+      {formMode !== null && (
+        <Modal
+          isOpen={formMode !== null}
+          onClose={closeForm}
+          title={formMode === 'create' ? 'Add New Service' : 'Edit Service'}
+          loading={formLoading}
+        >
           {formError && (
             <div className="mb-4 p-3 rounded-md border border-red-200 bg-red-50 text-red-900 text-sm">
               {formError}
@@ -383,7 +380,7 @@ export function Services() {
               </Button>
             </div>
           </form>
-        </Card>
+        </Modal>
       )}
 
       <ConfirmDialog

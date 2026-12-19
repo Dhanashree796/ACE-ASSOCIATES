@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Trash2, Edit2, Eye, ToggleLeft, ToggleRight } from 'lucide-react';
 import {
   Badge,
   Button,
   Card,
   Container,
+  Modal,
   PageHero,
   SectionHeading,
 } from '../../components/common';
@@ -61,15 +62,14 @@ export function Clients() {
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState({ url: null, source: null, path: null });
   const [logoToDelete, setLogoToDelete] = useState(false);
-  const formRef = useRef(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const response = await fetchClients({ page, pageSize, search });
-      setData(response.data || []);
-      setTotal(response.total || 0);
+      setData(response.data?.data || []);
+      setTotal(response.data?.total || 0);
     } catch (err) {
       setError(err.message || 'Failed to load clients');
       setData([]);
@@ -91,7 +91,6 @@ export function Clients() {
     setLogoPreview({ url: null, source: null, path: null });
     setLogoToDelete(false);
     setFormError(null);
-    formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const openEdit = async (id) => {
@@ -117,7 +116,6 @@ export function Clients() {
       });
       setLogoFile(null);
       setLogoToDelete(false);
-      formRef.current?.scrollIntoView({ behavior: 'smooth' });
     } catch (err) {
       setFormError(err.message || 'Failed to load client');
     }
@@ -266,17 +264,13 @@ export function Clients() {
         }}
       />
 
-      {formMode && (
-        <Card padding="lg" className="mt-8 max-w-2xl" ref={formRef}>
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-charcoal-950">
-              {formMode === 'create' ? 'Add New Client' : 'Edit Client'}
-            </h2>
-            <Button variant="ghost" size="sm" onClick={closeForm}>
-              Cancel
-            </Button>
-          </div>
-
+      {formMode !== null && (
+        <Modal
+          isOpen={formMode !== null}
+          onClose={closeForm}
+          title={formMode === 'create' ? 'Add New Client' : 'Edit Client'}
+          loading={formLoading}
+        >
           {formError && (
             <div className="mb-4 p-3 rounded-md border border-red-200 bg-red-50 text-red-900 text-sm">
               {formError}
@@ -428,7 +422,7 @@ export function Clients() {
               </Button>
             </div>
           </form>
-        </Card>
+        </Modal>
       )}
 
       <ConfirmDialog

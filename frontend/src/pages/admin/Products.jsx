@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Plus, Search, Trash2, Edit2, Eye, ToggleLeft, ToggleRight } from 'lucide-react';
 import {
   Badge,
   Button,
   Card,
   Container,
+  Modal,
   PageHero,
   SectionHeading,
 } from '../../components/common';
@@ -61,7 +62,6 @@ export function Products() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [imagesToDelete, setImagesToDelete] = useState(new Set());
-  const formRef = useRef(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -90,7 +90,6 @@ export function Products() {
     setImagePreviews([]);
     setImagesToDelete(new Set());
     setFormError(null);
-    formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const openEdit = async (id) => {
@@ -118,7 +117,6 @@ export function Products() {
         }))
       );
       setImagesToDelete(new Set());
-      formRef.current?.scrollIntoView({ behavior: 'smooth' });
     } catch (err) {
       setFormError(err.message || 'Failed to load product');
     }
@@ -165,7 +163,10 @@ export function Products() {
     formDataObj.append('shortDescription', formData.shortDescription);
     formDataObj.append('fullDescription', formData.fullDescription);
     if (formData.features.trim()) {
-      formDataObj.append('features', formData.features.split('\n').filter(Boolean).join(','));
+      const featuresArray = formData.features.split('\n').filter(Boolean);
+      featuresArray.forEach((feature) => {
+        formDataObj.append('features', feature);
+      });
     }
     formDataObj.append('isActive', String(formData.isActive));
     formDataObj.append('isFeatured', String(formData.isFeatured));
@@ -266,9 +267,14 @@ export function Products() {
         }}
       />
 
-      {/* Create/Edit Form */}
-      {formMode && (
-        <Card padding="lg" className="mt-8 max-w-2xl" ref={formRef}>
+      {/* Create/Edit Modal */}
+      {formMode !== null && (
+        <Modal
+          isOpen={formMode !== null}
+          onClose={closeForm}
+          title={formMode === 'create' ? 'Add New Product' : 'Edit Product'}
+          loading={formLoading}
+        >
           <div className="mb-6 flex items-center justify-between">
             <h2 className="text-xl font-bold text-charcoal-950">
               {formMode === 'create' ? 'Add New Product' : 'Edit Product'}
@@ -450,7 +456,7 @@ export function Products() {
               </Button>
             </div>
           </form>
-        </Card>
+        </Modal>
       )}
     </Container>
   );

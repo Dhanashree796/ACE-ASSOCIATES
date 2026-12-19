@@ -12,7 +12,7 @@ export function EmptyState({
     <div
       className={`flex flex-col items-center justify-center py-16 text-center ${className}`.trim()}
     >
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-charcoal-100 text-charcoal-400 mb-4 shrink-0">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-charcoal-100 text-charcoal-500 mb-4 shrink-0">
         <Icon className="h-8 w-8" aria-hidden="true" />
       </div>
       <h2 className="text-lg font-bold text-charcoal-950">{title}</h2>

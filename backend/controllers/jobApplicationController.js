@@ -39,6 +39,27 @@ export const submitApplication = asyncHandler(async (req, res) => {
   );
 });
 
+export const createApplicationAdmin = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    throw new ApiError(400, 'Resume file is required');
+  }
+
+  const resumePath = path.relative(BACKEND_ROOT, req.file.path);
+
+  const application = await createJobApplication({
+    ...req.body,
+    resumePath,
+    resumeOriginalName: req.file.originalname,
+  });
+
+  return sendSuccess(
+    res,
+    201,
+    { application },
+    'Application created successfully'
+  );
+});
+
 export const listApplications = asyncHandler(async (req, res) => {
   const result = await getJobApplications({}, req.query);
   return sendSuccess(res, 200, result, 'Job applications retrieved successfully');

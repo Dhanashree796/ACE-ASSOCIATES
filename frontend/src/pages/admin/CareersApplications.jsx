@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   Container,
+  Modal,
   PageHero,
   SectionHeading,
 } from '../../components/common';
@@ -13,6 +14,8 @@ import {
   fetchCareerApplications,
   getCareerApplication,
   updateApplicationStatus,
+  addApplicationNote,
+  createApplication,
   deleteCareerApplication,
 } from '../../services/adminApi';
 
@@ -54,6 +57,19 @@ export function CareersApplications() {
   const [application, setApplication] = useState(null);
   const [viewLoading, setViewLoading] = useState(false);
 
+  const [formMode, setFormMode] = useState(null); // 'create' | null
+  const [formLoading, setFormLoading] = useState(false);
+  const [formError, setFormError] = useState(null);
+  const [formData, setFormData] = useState({
+    applicantName: '',
+    email: '',
+    phone: '',
+    position: '',
+    coverLetter: '',
+  });
+  const [resumeFile, setResumeFile] = useState(null);
+  const [resumePreview, setResumePreview] = useState(null);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -63,8 +79,8 @@ export function CareersApplications() {
         pageSize,
         search,
       });
-      setData(response.data || []);
-      setTotal(response.total || 0);
+      setData(response.data?.data || []);
+      setTotal(response.data?.total || 0);
     } catch (err) {
       setError(err.message || 'Failed to load career applications');
       setData([]);
@@ -123,6 +139,72 @@ export function CareersApplications() {
     window.location.href = `/api/v1/careers/${application._id}/resume`;
   };
 
+  const openCreate = () => {
+    setFormMode('create');
+    setFormData({
+      applicantName: '',
+      email: '',
+      phone: '',
+      position: '',
+      coverLetter: '',
+    });
+    setResumeFile(null);
+    setResumePreview(null);
+    setFormError(null);
+  };
+
+  const closeForm = () => {
+    setFormMode(null);
+    setFormData({
+      applicantName: '',
+      email: '',
+      phone: '',
+      position: '',
+      coverLetter: '',
+    });
+    setResumeFile(null);
+    setResumePreview(null);
+    setFormError(null);
+  };
+
+  const handleResumeChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    setResumeFile(file);
+    if (file) {
+      setResumePreview(URL.createObjectURL(file));
+    } else {
+      setResumePreview(null);
+    }
+    event.target.value = '';
+  };
+
+  const handleCreateSubmit = async (event) => {
+    event.preventDefault();
+    setFormError(null);
+
+    const formDataObj = new FormData();
+    formDataObj.append('applicantName', formData.applicantName);
+    formDataObj.append('email', formData.email);
+    formDataObj.append('phone', formData.phone);
+    formDataObj.append('position', formData.position);
+    formDataObj.append('coverLetter', formData.coverLetter);
+
+    if (resumeFile) {
+      formDataObj.append('resume', resumeFile);
+    }
+
+    setFormLoading(true);
+    try {
+      await createApplication(formDataObj);
+      closeForm();
+      fetchData();
+    } catch (err) {
+      setFormError(err.message || 'Failed to create application');
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
   return (
     <Container className="py-6">
       <PageHero
@@ -147,7 +229,7 @@ export function CareersApplications() {
               }}
               className="w-full sm:w-72 rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
             />
-            <Button variant="primary" size="sm">
+            <Button variant="primary" size="sm" onClick={openCreate}>
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Add Application
             </Button>
@@ -288,6 +370,135 @@ export function CareersApplications() {
             </Card>
           )}
         </Card>
+      )}
+
+      {formMode !== null && (
+        <Modal
+          isOpen={formMode !== null}
+          onClose={closeForm}
+          title="Add New Application"
+          loading={formLoading}
+        >
+          {formError && (
+            <div className="mb-4 p-3 rounded-md border border-red-200 bg-red-50 text-red-900 text-sm">
+              {formError}
+            </div>
+          )}
+          <form onSubmit={handleCreateSubmit} className="space-y-5">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-semibold text-charcoal-900">
+                  Applicant Name <span className="text-brand-600" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="applicantName"
+                  value={formData.applicantName}
+                  onChange={(e) => setFormData({ ...formData, applicantName: e.target.value })}
+                  className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none"
+                  required
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-semibold text-charcoal-900">
+                  Email <span className="text-brand-600" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none"
+                  required
+                />
+              </div>
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <label className="text-sm font-semibold text-charcoal-900">
+                  Phone <span className="text-brand-600" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none"
+                  required
+                />
+              </div>
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <label className="text-sm font-semibold text-charcoal-900">
+                  Position <span className="text-brand-600" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="position"
+                  value={formData.position}
+                  onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+                  className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none"
+                  required
+                />
+              </div>
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
+                <label className="text-sm font-semibold text-charcoal-900">
+                  Cover Letter
+                </label>
+                <textarea
+                  name="coverLetter"
+                  value={formData.coverLetter}
+                  onChange={(e) => setFormData({ ...formData, coverLetter: e.target.value })}
+                  rows={4}
+                  className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <label className="text-sm font-semibold text-charcoal-900">
+                Resume <span className="text-brand-600" aria-hidden="true">*</span>
+              </label>
+              <div className="flex items-start gap-3">
+                {resumePreview && (
+                  <div className="relative">
+                    <img
+                      src={resumePreview}
+                      alt="Resume preview"
+                      className="h-24 w-32 object-contain rounded-lg border border-charcoal-300 bg-white p-2"
+                    />
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  onChange={handleResumeChange}
+                  className="block w-full text-sm text-charcoal-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
+                />
+              </div>
+              {resumeFile && (
+                <p className="text-xs text-charcoal-500">
+                  {resumeFile.name} ({Math.round(resumeFile.size / 1024)} KB)
+                </p>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-3 pt-6">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={closeForm}
+                disabled={formLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                loading={formLoading}
+              >
+                Create Application
+              </Button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       <ConfirmDialog

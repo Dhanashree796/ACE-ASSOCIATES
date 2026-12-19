@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { body, query } from 'express-validator';
 import {
   submitApplication,
+  createApplicationAdmin,
   listApplications,
   getApplication,
   changeApplicationStatus,
@@ -55,6 +56,48 @@ router.post(
   submitApplicationValidation,
   validateRequest,
   submitApplication
+);
+
+// Admin: Create job application (auth required, multipart resume upload)
+const createApplicationAdminValidation = [
+  body('applicantName')
+    .trim()
+    .notEmpty()
+    .withMessage('Applicant name is required')
+    .isLength({ min: 2, max: 100 }),
+  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Please provide a valid email address')
+    .normalizeEmail(),
+  body('phone')
+    .trim()
+    .notEmpty()
+    .withMessage('Phone number is required')
+    .matches(/^[0-9+\-\s()]{7,18}$/)
+    .withMessage('Please provide a valid phone number'),
+  body('position')
+    .trim()
+    .notEmpty()
+    .withMessage('Position is required')
+    .isLength({ max: 150 }),
+  body('coverLetter')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isLength({ max: 2000 }),
+];
+
+router.post(
+  '/admin',
+  csrfOriginCheck,
+  authenticate,
+  authorize('admin'),
+  resumeUpload.single('resume'),
+  createApplicationAdminValidation,
+  validateRequest,
+  createApplicationAdmin
 );
 
 // Admin: List job applications (auth required)

@@ -45,6 +45,7 @@ export const adminDelete = async (endpoint) => {
 // Module: Enquiries
 export const fetchEnquiries = (params) => adminGet('/enquiries', params);
 export const getEnquiry = (id) => adminGet(`/enquiries/${id}`);
+export const createEnquiry = (body) => adminPost('/enquiries/admin', body);
 export const updateEnquiryStatus = (id, status) =>
   adminPatch(`/enquiries/${id}/status`, { status });
 export const addEnquiryNote = (id, note) =>
@@ -64,7 +65,18 @@ export const fetchCareerApplications = (params) => adminGet('/careers', params);
 export const getCareerApplication = (id) => adminGet(`/careers/${id}`);
 export const updateApplicationStatus = (id, status) =>
   adminPatch(`/careers/${id}/status`, { status });
+export const addApplicationNote = (id, note) =>
+  adminPatch(`/careers/${id}/notes`, { note });
+export const createApplication = (body) => adminPost('/careers/admin', body);
 export const deleteCareerApplication = (id) => adminDelete(`/careers/${id}`);
+
+// Module: Job Openings
+export const fetchJobOpenings = (params) => adminGet('/job-openings', params);
+export const getJobOpening = (id) => adminGet(`/job-openings/${id}`);
+export const createJobOpening = (body) => adminPost('/job-openings', body);
+export const updateJobOpening = (id, body) =>
+  adminPatch(`/job-openings/${id}`, body);
+export const deleteJobOpening = (id) => adminDelete(`/job-openings/${id}`);
 
 // Module: Products
 export const fetchProducts = (params) => adminGet('/products', params);

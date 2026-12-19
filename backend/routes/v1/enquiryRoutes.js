@@ -7,6 +7,7 @@ import {
   changeEnquiryStatus,
   addEnquiryInternalNote,
   removeEnquiry,
+  createEnquiryAdmin,
 } from '../../controllers/enquiryController.js';
 import { authenticate, authorize } from '../../middleware/auth.js';
 import validateRequest from '../../middleware/validateRequest.js';
@@ -60,6 +61,57 @@ const submitEnquiryValidation = [
 ];
 
 router.post('/', csrfOriginCheck, submitEnquiryValidation, validateRequest, submitEnquiry);
+
+// Admin: Create enquiry (auth required)
+const createEnquiryAdminValidation = [
+  body('fullName')
+    .trim()
+    .notEmpty()
+    .withMessage('Full name is required')
+    .isLength({ min: 2, max: 100 }),
+  body('companyName')
+    .trim()
+    .notEmpty()
+    .withMessage('Company name is required')
+    .isLength({ min: 2, max: 100 }),
+  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Please provide a valid email address')
+    .normalizeEmail(),
+  body('phone')
+    .trim()
+    .notEmpty()
+    .withMessage('Phone number is required')
+    .matches(/^[0-9+\-\s()]{7,18}$/)
+    .withMessage('Please provide a valid phone number'),
+  body('interest')
+    .trim()
+    .notEmpty()
+    .withMessage('Interest is required'),
+  body('subject')
+    .trim()
+    .notEmpty()
+    .withMessage('Subject is required')
+    .isLength({ min: 3, max: 200 }),
+  body('requirement')
+    .trim()
+    .notEmpty()
+    .withMessage('Requirement is required')
+    .isLength({ min: 10, max: 2000 }),
+];
+
+router.post(
+  '/admin',
+  csrfOriginCheck,
+  authenticate,
+  authorize('admin'),
+  createEnquiryAdminValidation,
+  validateRequest,
+  createEnquiryAdmin
+);
 
 // Admin: List enquiries (auth required)
 const listEnquiriesValidation = [

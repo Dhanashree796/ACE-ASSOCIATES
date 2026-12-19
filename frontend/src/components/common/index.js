@@ -8,3 +8,4 @@ export { LoadingState } from './LoadingState';
 export { PageHero } from './PageHero';
 export { CtaBanner } from './CtaBanner';
 export { IndustrialImage } from './IndustrialImage';
+export { Modal } from './Modal';

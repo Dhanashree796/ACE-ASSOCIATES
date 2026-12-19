@@ -9,11 +9,11 @@ export function StatCard({
   trend,
 }) {
   const VARIANT_CLASSES = {
-    default: 'text-charcoal-950 border-charcoal-200',
+    default: 'text-charcoal-900 border-charcoal-200',
     brand: 'text-brand-600 border-brand-200 bg-brand-50',
-    success: 'text-emerald-700 border-emerald-200 bg-emerald-50',
-    warning: 'text-amber-700 border-amber-200 bg-amber-50',
-    danger: 'text-red-700 border-red-200 bg-red-50',
+    success: 'text-emerald-600 border-emerald-200 bg-emerald-50',
+    warning: 'text-amber-600 border-amber-200 bg-amber-50',
+    danger: 'text-red-600 border-red-200 bg-red-50',
   };
 
   return (
@@ -35,7 +35,7 @@ export function StatCard({
         )}
       </div>
       {Icon && (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-charcoal-100 text-charcoal-600">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-charcoal-50 text-charcoal-600">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
       )}

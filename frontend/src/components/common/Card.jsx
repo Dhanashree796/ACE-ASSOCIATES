@@ -17,7 +17,7 @@ export function Card({
     <Component
       className={`rounded-lg border border-charcoal-200 bg-white shadow-[var(--shadow-card)] ${
         hoverable
-          ? 'transition-shadow duration-200 hover:shadow-[var(--shadow-elevated)] hover:border-charcoal-300'
+          ? 'transition-shadow duration-200 hover:shadow-[var(--shadow-elevated)] hover:border-brand-200'
           : ''
       } ${PADDING_CLASSES[padding] ?? PADDING_CLASSES.md} ${className}`.trim()}
       {...props}

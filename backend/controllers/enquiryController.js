@@ -14,6 +14,11 @@ export const submitEnquiry = asyncHandler(async (req, res) => {
   return sendSuccess(res, 201, { enquiry }, 'Enquiry submitted successfully');
 });
 
+export const createEnquiryAdmin = asyncHandler(async (req, res) => {
+  const enquiry = await createEnquiry(req.body);
+  return sendSuccess(res, 201, { enquiry }, 'Enquiry created successfully');
+});
+
 export const listEnquiries = asyncHandler(async (req, res) => {
   const result = await getEnquiries({}, req.query);
   return sendSuccess(res, 200, result, 'Enquiries retrieved successfully');
