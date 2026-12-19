@@ -53,26 +53,39 @@ export const verifyAccessToken = (token) => {
   });
 };
 
+const loginDiag = (message, meta = {}) => {
+  if (process.env.LOGIN_DIAG !== 'true') return;
+  console.log(`[AUTH DIAG] ${message}`, JSON.stringify(meta));
+};
+
 export const loginAdmin = async ({ email, password }) => {
   const normalizedEmail = String(email || '').trim().toLowerCase();
+  loginDiag('login attempt', { hasEmail: Boolean(normalizedEmail) });
+
   const user = await User.findOne({ email: normalizedEmail }).select(
     '+passwordHash'
   );
+  loginDiag('account lookup', { userFound: Boolean(user) });
 
   if (!user) {
+    loginDiag('failure stage', { stage: 'account_lookup', reason: 'user_not_found' });
     throw new ApiError(401, 'Invalid email or password');
   }
 
   if (!user.isActive) {
+    loginDiag('failure stage', { stage: 'account_lookup', reason: 'account_inactive' });
     throw new ApiError(403, 'Account is inactive. Contact the administrator.');
   }
 
   const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+  loginDiag('bcrypt comparison', { passwordMatches });
   if (!passwordMatches) {
+    loginDiag('failure stage', { stage: 'bcrypt_comparison', reason: 'password_mismatch' });
     throw new ApiError(401, 'Invalid email or password');
   }
 
   const token = signAccessToken(user);
+  loginDiag('login success', { userId: user._id.toString() });
   return {
     user: toSafeUser(user),
     token,

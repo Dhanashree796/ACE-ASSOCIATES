@@ -3,6 +3,7 @@ import { Send } from 'lucide-react';
 import { Button } from '../common';
 import FormField from './FormField';
 import FormStatusBanner from './FormStatusBanner';
+import api from '../../services/api';
 
 const INITIAL_VALUES = {
   name: '',
@@ -61,7 +62,7 @@ export function ContactForm() {
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setSubmitState(null);
 
@@ -85,16 +86,27 @@ export function ContactForm() {
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await api.post('/contact', values);
       setSubmitState({
         status: 'success',
-        title: 'Message Validated (Frontend Preview)',
+        title: 'Message Sent Successfully',
         message:
-          'Your message has been validated. Backend submission will be integrated in Phase 4.',
+          'Thank you for contacting ACE ASSOCIATES. Our team will respond to your message soon.',
       });
       setValues(INITIAL_VALUES);
-    }, 350);
+    } catch (err) {
+      const message =
+        err.response?.data?.message ||
+        'Failed to send message. Please try again.';
+      setSubmitState({
+        status: 'error',
+        title: 'Submission Failed',
+        message,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

@@ -32,7 +32,7 @@ export const apiLimiter = rateLimit({
 });
 
 export const loginLimiter = rateLimit({
-  windowMs: env.rateLimitWindowMs,
+  windowMs: env.loginRateLimitWindowMs,
   limit: env.loginRateLimitMax,
   standardHeaders: 'draft-8',
   legacyHeaders: false,

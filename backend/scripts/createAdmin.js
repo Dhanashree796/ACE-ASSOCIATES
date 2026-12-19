@@ -1,28 +1,46 @@
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { connectDB, disconnectDB } from '../config/db.js';
 import User from '../models/User.js';
 import { hashPassword } from '../services/authService.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load environment variables from backend/.env, anchored to this project root
+// so the script works regardless of the current working directory.
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const requiredEnv = (label, value) => {
+  if (!value || String(value).trim() === '') {
+    console.error(`[Provision] ${label} environment variable is required.`);
+    process.exit(1);
+  }
+  return String(value).trim();
+};
+
 const provisionAdmin = async () => {
-  const name = process.env.ADMIN_NAME?.trim();
-  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.ADMIN_PASSWORD;
+  const name = requiredEnv('ADMIN_NAME', process.env.ADMIN_NAME);
 
-  if (!name || name.length < 2) {
-    console.error('[Provision] ADMIN_NAME environment variable is required (min 2 chars).');
+  if (name.length < 2) {
+    console.error('[Provision] ADMIN_NAME must be at least 2 characters.');
     process.exit(1);
   }
 
-  if (!email || !EMAIL_RE.test(email)) {
-    console.error('[Provision] Valid ADMIN_EMAIL environment variable is required.');
+  const email = requiredEnv('ADMIN_EMAIL', process.env.ADMIN_EMAIL).toLowerCase();
+
+  if (!EMAIL_RE.test(email)) {
+    console.error('[Provision] ADMIN_EMAIL must be a valid email address.');
     process.exit(1);
   }
 
-  if (!password || password.length < 8) {
-    console.error(
-      '[Provision] ADMIN_PASSWORD environment variable is required (min 8 characters).'
-    );
+  const password = requiredEnv('ADMIN_PASSWORD', process.env.ADMIN_PASSWORD);
+
+  if (password.length < 8) {
+    console.error('[Provision] ADMIN_PASSWORD must be at least 8 characters.');
     process.exit(1);
   }
 

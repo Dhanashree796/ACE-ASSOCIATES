@@ -4,6 +4,7 @@ import { CAREER_OPENINGS } from '../../data/siteData';
 import { Button } from '../common';
 import FormField from './FormField';
 import FormStatusBanner from './FormStatusBanner';
+import api from '../../services/api';
 
 const INITIAL_VALUES = {
   name: '',
@@ -81,7 +82,7 @@ export function CareerApplicationForm() {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setSubmitState(null);
 
@@ -107,17 +108,36 @@ export function CareerApplicationForm() {
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const formData = new FormData();
+      formData.append('applicantName', values.name);
+      formData.append('email', values.email);
+      formData.append('phone', values.phone);
+      formData.append('position', values.position);
+      if (resumeFile) formData.append('resume', resumeFile);
+
+      await api.post('/careers', formData);
       setSubmitState({
         status: 'success',
-        title: 'Application Validated (Frontend Preview)',
-        message: `Application for ${values.position} (${resumeFile.name}) validated. Backend upload will be integrated in Phase 4.`,
+        title: 'Application Submitted Successfully',
+        message:
+          'Thank you for your application. Our HR team will review your resume and get back to you soon.',
       });
       setValues(INITIAL_VALUES);
       setResumeFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
-    }, 350);
+    } catch (err) {
+      const message =
+        err.response?.data?.message ||
+        'Failed to submit application. Please try again.';
+      setSubmitState({
+        status: 'error',
+        title: 'Submission Failed',
+        message,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

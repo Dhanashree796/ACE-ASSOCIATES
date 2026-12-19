@@ -1,4 +1,6 @@
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   Badge,
   Button,
@@ -9,9 +11,31 @@ import {
   PageHero,
   SectionHeading,
 } from '../components/common';
-import { SERVICES_DATA } from '../data/siteData';
+import api from '../services/api';
 
 export function Services() {
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await api.get('/services');
+      setServices(response.data.data || []);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load services');
+      setServices([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchData]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
   return (
     <>
       <PageHero
@@ -23,6 +47,12 @@ export function Services() {
 
       <section className="py-16 sm:py-20 bg-charcoal-50">
         <Container>
+          {error && (
+            <Card padding="md" className="mt-8 border-red-200 bg-red-50 text-red-900">
+              <p className="text-sm">{error}</p>
+            </Card>
+          )}
+
           <SectionHeading
             eyebrow="Service Divisions"
             title="Six Core Engineering Capabilities"
@@ -30,59 +60,96 @@ export function Services() {
           />
 
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
-            {SERVICES_DATA.map((service, index) => (
+            {loading ? (
+              <div className="col-span-2 flex min-h-[300px] items-center justify-center">
+                <CheckCircle2 className="h-10 w-10 text-charcoal-400 animate-pulse" aria-hidden="true" />
+              </div>
+            ) : services.length === 0 ? (
               <Card
-                key={service.id}
-                padding="none"
-                hoverable
-                className="overflow-hidden flex flex-col"
+                padding="lg"
+                className="col-span-2 mt-10 text-center"
               >
-                <div className="relative h-56 w-full overflow-hidden bg-charcoal-900">
-                  <IndustrialImage
-                    src={service.image}
-                    alt={service.title}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute left-4 top-4">
-                    <Badge variant="charcoal">
-                      0{index + 1} &bull; Service
-                    </Badge>
-                  </div>
-                </div>
-
-                <div className="flex flex-1 flex-col p-6 sm:p-8">
-                  <h2 className="text-xl font-bold text-charcoal-950">
-                    {service.title}
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-charcoal-600">
-                    {service.summary}
-                  </p>
-
-                  <ul className="mt-5 space-y-2 border-t border-charcoal-100 pt-5 text-sm text-charcoal-700 flex-1">
-                    {service.highlights.map((point) => (
-                      <li key={point} className="flex items-start gap-2">
-                        <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
-                          aria-hidden="true"
-                        />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-6 pt-2">
-                    <Button
-                      to={`/enquiry?item=${encodeURIComponent(service.title)}`}
-                      variant="primary"
-                      size="sm"
-                    >
-                      Enquire About {service.shortTitle}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </div>
+                <CheckCircle2
+                  className="mx-auto h-10 w-10 text-charcoal-400"
+                  aria-hidden="true"
+                />
+                <h2 className="mt-3 text-lg font-bold text-charcoal-950">
+                  No services available yet
+                </h2>
+                <p className="mt-1 text-sm text-charcoal-600">
+                  Please contact us directly for service inquiries.
+                </p>
               </Card>
-            ))}
+            ) : (
+              services.map((service, index) => (
+                <Link
+                  key={service._id}
+                  to={`/services/${service.slug}`}
+                  className="block"
+                >
+                  <Card
+                    padding="none"
+                    hoverable
+                    className="overflow-hidden flex flex-col"
+                  >
+                  <div className="relative h-56 w-full overflow-hidden bg-charcoal-900 group">
+                    {service.image ? (
+                      <img
+                        src={service.image.url}
+                        alt={service.title}
+                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <IndustrialImage
+                        src={null}
+                        alt={service.title}
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                    <div className="absolute left-4 top-4">
+                      <Badge variant="charcoal">
+                        0{index + 1} &bull; Service
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col p-6 sm:p-8">
+                    <h2 className="text-xl font-bold text-charcoal-950">
+                      {service.title}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-charcoal-600">
+                      {service.shortDescription}
+                    </p>
+
+                    {service.benefits && service.benefits.length > 0 && (
+                      <ul className="mt-5 space-y-2 border-t border-charcoal-100 pt-5 text-sm text-charcoal-700 flex-1">
+                        {service.benefits.map((point) => (
+                          <li key={point} className="flex items-start gap-2">
+                            <CheckCircle2
+                              className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+                              aria-hidden="true"
+                            />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <div className="mt-6 pt-2">
+                      <Button
+                        to={`/enquiry?item=${encodeURIComponent(service.title)}`}
+                        variant="primary"
+                        size="sm"
+                      >
+                        Enquire About {service.title}
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+                </Link>
+              ))
+            )}
           </div>
         </Container>
       </section>

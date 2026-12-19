@@ -37,6 +37,12 @@ export const UPLOAD_POLICIES = {
   clients: { ...IMAGE_POLICY, visibility: 'public' },
   resumes: { ...RESUME_POLICY, visibility: 'private' },
   documents: { ...DOCUMENT_POLICY, visibility: 'controlled' },
+  'company-profile': {
+    ...DOCUMENT_POLICY,
+    visibility: 'private',
+    mimeTypes: new Set(['application/pdf']),
+    extensions: new Set(['.pdf']),
+  },
 };
 
 export const createUploader = (folder = 'documents') => {

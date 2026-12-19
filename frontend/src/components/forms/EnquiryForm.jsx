@@ -4,6 +4,7 @@ import { SERVICES_DATA } from '../../data/siteData';
 import { Button } from '../common';
 import FormField from './FormField';
 import FormStatusBanner from './FormStatusBanner';
+import api from '../../services/api';
 
 const INITIAL_VALUES = {
   fullName: '',
@@ -80,7 +81,7 @@ export function EnquiryForm({ initialInterest = '' }) {
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setSubmitState(null);
 
@@ -105,17 +106,28 @@ export function EnquiryForm({ initialInterest = '' }) {
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await api.post('/enquiries', values);
       setSubmitState({
         status: 'success',
-        title: 'Enquiry Validated (Frontend Preview)',
+        title: 'Enquiry Submitted Successfully',
         message:
-          'Your business enquiry details have been validated. Backend API submission will be connected in Phase 4.',
+          'Thank you for your enquiry. Our engineering team will review your requirements and get back to you soon.',
       });
-      setValues({ ...INITIAL_VALUES });
+      setValues({ ...INITIAL_VALUES, interest: initialInterest });
       setTouched({});
-    }, 350);
+    } catch (err) {
+      const message =
+        err.response?.data?.message ||
+        'Failed to submit enquiry. Please try again.';
+      setSubmitState({
+        status: 'error',
+        title: 'Submission Failed',
+        message,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

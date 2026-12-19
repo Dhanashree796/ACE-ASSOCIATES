@@ -1,0 +1,5 @@
+[DNS] Using custom DNS servers: 8.8.8.8, 1.1.1.1
+[DB] Mongoose connection established.
+[DB] MongoDB connected: ac-wbrb5tf-shard-00-02.mffljmy.mongodb.net
+[Server] ACE ASSOCIATES API running in development mode on port 5000
+[DB] Mongoose connection established.

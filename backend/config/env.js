@@ -1,7 +1,14 @@
 import dotenv from 'dotenv';
 import net from 'net';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load environment variables from backend/.env, anchored to this project root
+// so the server works regardless of the current working directory.
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 const parsePositiveInt = (value, fallback) => {
   const parsed = Number.parseInt(value, 10);
@@ -53,7 +60,14 @@ export const env = {
     15 * 60 * 1000
   ),
   rateLimitMax: parsePositiveInt(process.env.RATE_LIMIT_MAX, 100),
-  loginRateLimitMax: parsePositiveInt(process.env.LOGIN_RATE_LIMIT_MAX, 10),
+  loginRateLimitWindowMs: parsePositiveInt(
+    process.env.LOGIN_RATE_LIMIT_WINDOW_MS,
+    process.env.NODE_ENV === 'production' ? 15 * 60 * 1000 : 5 * 60 * 1000
+  ),
+  loginRateLimitMax: parsePositiveInt(
+    process.env.LOGIN_RATE_LIMIT_MAX,
+    process.env.NODE_ENV === 'production' ? 10 : 20
+  ),
   jwtSecret: process.env.JWT_SECRET?.trim() || '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || '15m',
   cookieName: process.env.AUTH_COOKIE_NAME?.trim() || 'ace_access_token',
