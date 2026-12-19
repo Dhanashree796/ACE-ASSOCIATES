@@ -26,6 +26,7 @@ import {
   SAMPLE_PRODUCTS,
   SERVICES_DATA,
 } from '../data/siteData';
+import heroBg from '../assets/hero/hero-bg.png';
 
 export function Home() {
   const featuredClients = CLIENTS_LIST.slice(0, 8);
@@ -35,83 +36,63 @@ export function Home() {
   return (
     <>
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-charcoal-950 text-white">
-        <Container className="py-16 sm:py-20 lg:py-24">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7">
-              <Badge variant="orange" className="mb-4">
+      <section className="relative isolate overflow-hidden bg-[#0a0a0a] text-white">
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `url(${heroBg})`,
+              backgroundSize: 'cover',
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: 'center center',
+            }}
+          />
+          <div className="absolute inset-0 bg-black/60" />
+        </div>
+
+        <Container className="relative flex min-h-[76svh] items-center justify-center py-14 sm:py-16 lg:min-h-[calc(100svh-5.3125rem)]">
+          <div className="mx-auto max-w-5xl text-center">
+            <p className="hero-fade-up inline-flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-400 sm:text-xs [animation-delay:120ms]">
+              <span className="hidden h-px w-10 bg-brand-500 sm:block" aria-hidden="true" />
+              <span>
                 Established {COMPANY_INFO.established} &bull; Kolhapur, Maharashtra
-              </Badge>
-              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
-                Precision{' '}
-                <span className="text-brand-500">Industrial Automation</span>{' '}
-                &amp; CNC Solutions
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-charcoal-300 sm:text-lg">
-                {COMPANY_INFO.name} delivers Special Purpose CNC Machines, CNC
-                Retrofitting, Machine Reconditioning, PLC Installations, and
-                Automation Software &amp; Spares for manufacturing industries.
-              </p>
+              </span>
+              <span className="hidden h-px w-10 bg-brand-500 sm:block" aria-hidden="true" />
+            </p>
 
-              <div className="mt-8 flex flex-wrap gap-3.5">
-                <Button to="/enquiry" variant="primary" size="lg">
-                  Request Business Enquiry
+            <h1 className="hero-fade-up mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl [animation-delay:220ms]">
+              Precision <span className="text-brand-500">Industrial</span>
+              <span className="block">Automation &amp; CNC Solutions</span>
+            </h1>
+
+            <p className="hero-fade-up mx-auto mt-7 max-w-4xl text-base leading-relaxed text-charcoal-200/90 sm:text-lg [animation-delay:340ms]">
+              {COMPANY_INFO.name} delivers Special Purpose CNC Machines, CNC
+              Retrofitting, Machine Reconditioning, PLC Installations, and
+              Automation Software &amp; Spares for manufacturing industries.
+            </p>
+
+            <div className="hero-fade-up mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5 [animation-delay:460ms]">
+              <Link
+                to="/enquiry"
+                className="group inline-flex min-h-12 items-center gap-3 rounded-none border border-brand-500 bg-brand-600 px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-brand-500 hover:shadow-[0_10px_30px_rgba(234,88,12,0.28)]"
+              >
+                <span>Request Business Enquiry</span>
+                <span className="inline-flex h-9 w-9 items-center justify-center border border-white/25 bg-white/10 transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-white/15">
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Button>
-                <Button
-                  to="/services"
-                  variant="outline"
-                  size="lg"
-                  className="border-charcoal-700 bg-charcoal-900 text-white hover:border-brand-500 hover:bg-charcoal-800 hover:text-brand-400"
-                >
-                  Explore Our Services
-                </Button>
-              </div>
+                </span>
+              </Link>
 
-              <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-charcoal-800 pt-8 sm:grid-cols-3">
-                <div>
-                  <dt className="text-xs font-medium uppercase tracking-wider text-charcoal-400">
-                    Established
-                  </dt>
-                  <dd className="mt-1 text-2xl font-bold text-white">
-                    {COMPANY_INFO.established}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium uppercase tracking-wider text-charcoal-400">
-                    Core Services
-                  </dt>
-                  <dd className="mt-1 text-2xl font-bold text-white">6 Divisions</dd>
-                </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <dt className="text-xs font-medium uppercase tracking-wider text-charcoal-400">
-                    Valued Customers
-                  </dt>
-                  <dd className="mt-1 text-2xl font-bold text-brand-400">
-                    {CLIENTS_LIST.length} Listed
-                  </dd>
-                </div>
-              </dl>
+              <Link
+                to="/services"
+                className="group inline-flex min-h-12 items-center gap-3 rounded-none border border-white/70 bg-transparent px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-500 hover:bg-white/5"
+              >
+                <span>Explore Our Services</span>
+                <span className="inline-flex h-9 w-9 items-center justify-center border border-white/25 bg-white/5 transition-transform duration-300 group-hover:translate-x-1 group-hover:border-brand-400 group-hover:text-brand-400">
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Link>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="overflow-hidden rounded-xl border border-charcoal-800 bg-charcoal-900 shadow-2xl">
-                <IndustrialImage
-                  src="https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=1000&q=80"
-                  alt="CNC Industrial Automation Machinery"
-                  loading="eager"
-                  className="h-72 w-full object-cover sm:h-96"
-                />
-                <div className="border-t border-charcoal-800 bg-charcoal-900/90 px-5 py-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-brand-400">
-                    {COMPANY_INFO.tagline}
-                  </p>
-                  <p className="mt-1 text-sm text-charcoal-200">
-                    M.I.D.C., Gokulshirgaon, Kolhapur
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         </Container>
       </section>

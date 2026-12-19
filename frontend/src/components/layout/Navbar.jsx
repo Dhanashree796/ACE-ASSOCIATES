@@ -123,7 +123,7 @@ export function Navbar() {
                       {isDropdownOpen && (
                         <ul
                           id={dropdownId}
-                          className="absolute left-0 top-full z-50 mt-1 min-w-48 rounded-lg border border-charcoal-200 bg-white p-1.5 shadow-[var(--shadow-elevated)]"
+                          className="absolute left-0 top-full z-50 min-w-48 rounded-lg border border-charcoal-200 bg-white p-1.5 shadow-[var(--shadow-elevated)]"
                         >
                           {item.children.map((child) => (
                             <li key={child.path}>

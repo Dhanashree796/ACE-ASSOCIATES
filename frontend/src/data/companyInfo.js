@@ -10,14 +10,7 @@ export const COMPANY_INFO = {
 
 export const PRIMARY_NAV_ITEMS = [
   { label: 'Home', path: '/' },
-  {
-    label: 'About Us',
-    path: '/about',
-    children: [
-      { label: 'About Us', path: '/about' },
-      { label: 'Company Profile', path: '/company-profile' },
-    ],
-  },
+  { label: 'About Us', path: '/about' },
   { label: 'Company Profile', path: '/company-profile' },
   {
     label: 'Services',
