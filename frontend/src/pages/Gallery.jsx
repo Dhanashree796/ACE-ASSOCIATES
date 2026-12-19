@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Image as ImageIcon, Info, Maximize2, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Image as ImageIcon,
+  Maximize2,
+  X,
+} from 'lucide-react';
 import {
   Badge,
   Card,
@@ -24,6 +30,22 @@ export function Gallery() {
   const selectedItem =
     selectedIndex !== null ? filteredItems[selectedIndex] || null : null;
 
+  const closeModal = useCallback(() => setSelectedIndex(null), []);
+
+  const showPrev = useCallback(() => {
+    if (filteredItems.length <= 1) return;
+    setSelectedIndex((prev) =>
+      prev === null ? null : (prev - 1 + filteredItems.length) % filteredItems.length
+    );
+  }, [filteredItems.length]);
+
+  const showNext = useCallback(() => {
+    if (filteredItems.length <= 1) return;
+    setSelectedIndex((prev) =>
+      prev === null ? null : (prev + 1) % filteredItems.length
+    );
+  }, [filteredItems.length]);
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -35,7 +57,22 @@ export function Gallery() {
     }
   }, [selectedItem]);
 
-  const closeModal = () => setSelectedIndex(null);
+  useEffect(() => {
+    if (!selectedItem) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        showPrev();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        showNext();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedItem, showPrev, showNext]);
 
   const handleBackdropClick = (event) => {
     if (event.target === dialogRef.current) {
@@ -48,44 +85,21 @@ export function Gallery() {
     closeModal();
   };
 
-  const showPrev = () => {
-    if (filteredItems.length <= 1 || selectedIndex === null) return;
-    setSelectedIndex(
-      (selectedIndex - 1 + filteredItems.length) % filteredItems.length
-    );
-  };
-
-  const showNext = () => {
-    if (filteredItems.length <= 1 || selectedIndex === null) return;
-    setSelectedIndex((selectedIndex + 1) % filteredItems.length);
-  };
-
   return (
     <>
       <PageHero
-        eyebrow="Visual Showcase"
-        title="Project & Infrastructure Gallery"
-        subtitle="Machinery, PLC & control installations, automation projects, and workshop infrastructure."
+        eyebrow="Equipment & Systems Showcase"
+        title="Industrial Automation Gallery"
+        subtitle="Explore CNC controllers, drives, motors, automation spares, and industrial interlock systems supplied and integrated by ACE ASSOCIATES."
         breadcrumbLabel="Gallery"
       />
 
       <section className="py-16 sm:py-20 bg-charcoal-50">
         <Container>
-          <div className="mb-8 flex items-start gap-3 rounded-lg border border-brand-200 bg-brand-50/70 p-4 text-sm text-charcoal-800">
-            <Info
-              className="mt-0.5 h-5 w-5 shrink-0 text-brand-600"
-              aria-hidden="true"
-            />
-            <p>
-              <strong>Temporary Imagery Notice:</strong> Sample industrial
-              machinery and automation photographs are displayed below until
-              official company photographs are supplied.
-            </p>
-          </div>
-
           <SectionHeading
             eyebrow="Categories"
-            title="Filter Gallery"
+            title="Equipment & Automation Showcase"
+            subtitle="Click any photograph to view it in full detail."
           />
 
           <div
@@ -127,42 +141,59 @@ export function Gallery() {
               </h2>
             </Card>
           ) : (
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredItems.map((item, idx) => (
-                <Card
-                  key={item.id}
-                  padding="none"
-                  hoverable
-                  className="overflow-hidden group"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedIndex(idx)}
-                    aria-label={`View ${item.title} in lightbox`}
-                    className="block w-full text-left cursor-pointer"
+            <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+              {filteredItems.map((item, idx) => {
+                const spanClass =
+                  filteredItems.length === 1
+                    ? 'lg:col-span-10 lg:col-start-2'
+                    : item.orientation === 'landscape'
+                      ? 'lg:col-span-7'
+                      : 'lg:col-span-5';
+
+                const aspectClass =
+                  item.orientation === 'landscape'
+                    ? 'aspect-[3/2]'
+                    : 'aspect-[3/4]';
+
+                return (
+                  <Card
+                    key={item.id}
+                    padding="none"
+                    hoverable
+                    className={`overflow-hidden group ${spanClass}`}
                   >
-                    <div className="relative h-56 w-full overflow-hidden bg-charcoal-900">
-                      <IndustrialImage
-                        src={item.image}
-                        alt={item.title}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                      <span className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-md bg-charcoal-950/75 text-white opacity-90 transition-opacity group-hover:opacity-100">
-                        <Maximize2 className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    </div>
-                    <div className="p-5">
-                      <Badge variant="orange">{item.categoryLabel}</Badge>
-                      <h2 className="mt-2.5 text-base font-bold text-charcoal-950">
-                        {item.title}
-                      </h2>
-                      <p className="mt-1 text-xs text-charcoal-600">
-                        {item.caption}
-                      </p>
-                    </div>
-                  </button>
-                </Card>
-              ))}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIndex(idx)}
+                      aria-label={`View ${item.title} in lightbox`}
+                      className="block w-full text-left cursor-pointer"
+                    >
+                      <div
+                        className={`relative w-full overflow-hidden border-b border-charcoal-200 bg-white p-3 sm:p-4 ${aspectClass}`}
+                      >
+                        <IndustrialImage
+                          src={item.image}
+                          alt={item.alt || item.title}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          className="h-full w-full object-contain"
+                        />
+                        <span className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-md bg-charcoal-950/80 text-white opacity-90 transition-opacity group-hover:opacity-100">
+                          <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                      </div>
+                      <div className="p-5 sm:p-6">
+                        <Badge variant="orange">{item.categoryLabel}</Badge>
+                        <h2 className="mt-2.5 text-lg font-bold text-charcoal-950">
+                          {item.title}
+                        </h2>
+                        <p className="mt-1.5 text-sm leading-relaxed text-charcoal-600">
+                          {item.caption}
+                        </p>
+                      </div>
+                    </button>
+                  </Card>
+                );
+              })}
             </div>
           )}
         </Container>
@@ -174,16 +205,16 @@ export function Gallery() {
         aria-labelledby="lightbox-title"
         onClick={handleBackdropClick}
         onCancel={handleCancel}
-        className="m-auto w-full max-w-4xl rounded-xl border border-charcoal-700 bg-charcoal-950 p-0 text-white shadow-2xl backdrop:bg-charcoal-950/80"
+        className="m-auto w-full max-w-5xl rounded-xl border border-charcoal-700 bg-charcoal-950 p-0 text-white shadow-2xl backdrop:bg-charcoal-950/85"
       >
         {selectedItem && (
           <div className="flex flex-col">
-            <div className="flex items-center justify-between border-b border-charcoal-800 px-5 py-4">
+            <div className="flex items-center justify-between gap-4 border-b border-charcoal-800 px-5 py-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-brand-400">
                   {selectedItem.categoryLabel}
                 </p>
-                <h1 id="lightbox-title" className="text-lg font-bold text-white">
+                <h1 id="lightbox-title" className="text-base sm:text-lg font-bold text-white">
                   {selectedItem.title}
                 </h1>
               </div>
@@ -192,18 +223,18 @@ export function Gallery() {
                 onClick={closeModal}
                 aria-label="Close image lightbox"
                 autoFocus
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md text-charcoal-300 hover:bg-charcoal-800 hover:text-white cursor-pointer"
+                className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-md text-charcoal-300 hover:bg-charcoal-800 hover:text-white cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="relative bg-black">
+            <div className="relative bg-white p-2 sm:p-4">
               <IndustrialImage
                 src={selectedItem.image}
-                alt={selectedItem.title}
+                alt={selectedItem.alt || selectedItem.title}
                 loading="eager"
-                className="max-h-[65dvh] w-full object-contain"
+                className="max-h-[72dvh] w-full object-contain"
               />
               {filteredItems.length > 1 && (
                 <>
@@ -211,7 +242,7 @@ export function Gallery() {
                     type="button"
                     onClick={showPrev}
                     aria-label="Previous image"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-charcoal-950/80 text-white hover:bg-brand-600 cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-charcoal-950/80 text-white shadow-md hover:bg-brand-600 cursor-pointer"
                   >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -219,7 +250,7 @@ export function Gallery() {
                     type="button"
                     onClick={showNext}
                     aria-label="Next image"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-charcoal-950/80 text-white hover:bg-brand-600 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-charcoal-950/80 text-white shadow-md hover:bg-brand-600 cursor-pointer"
                   >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -227,8 +258,8 @@ export function Gallery() {
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-4 border-t border-charcoal-800 px-5 py-3 text-xs text-charcoal-300">
-              <p>{selectedItem.caption}</p>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-charcoal-800 px-5 py-3 text-xs text-charcoal-300">
+              <p className="max-w-3xl">{selectedItem.caption}</p>
               <span className="shrink-0 font-semibold text-charcoal-400">
                 {selectedIndex + 1} / {filteredItems.length}
               </span>

@@ -1,3 +1,6 @@
+import devices1Img from '../assets/gallary/devices1.png';
+import devices2Img from '../assets/gallary/devices2.png';
+
 export const SERVICES_DATA = [
   {
     id: 'special-purpose-cnc',
@@ -180,67 +183,33 @@ export const SAMPLE_PRODUCTS = [
 ];
 
 export const GALLERY_CATEGORIES = [
-  { id: 'all', label: 'All' },
-  { id: 'machinery', label: 'Machinery' },
-  { id: 'installations', label: 'Installations' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'infrastructure', label: 'Infrastructure' },
+  { id: 'all', label: 'All Images' },
+  { id: 'cnc-systems', label: 'CNC Systems & Drives' },
+  { id: 'automation-spares', label: 'Automation Spares & Interlocks' },
 ];
 
 export const GALLERY_ITEMS = [
   {
-    id: 'gal-1',
-    category: 'machinery',
-    categoryLabel: 'Machinery',
-    title: 'CNC Machining Center (Sample Image)',
-    caption: 'Temporary industrial CNC machinery photograph pending official company photos.',
-    image:
-      'https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=1200&q=80',
+    id: 'gal-automation-spares',
+    category: 'automation-spares',
+    categoryLabel: 'Automation Spares & Interlocks',
+    orientation: 'portrait',
+    title: 'Industrial Automation Spares & Interlock Solutions',
+    caption:
+      'Collective showcase of switches, proximity sensors, connectors, timers, temperature controllers, filter elements, seat check sensor, spindle load monitoring, and torque skip.',
+    alt: 'Industrial Automation Spares and Interlock Solutions including switches, connectors, timers, temperature controllers, filters, and machine interlocks',
+    image: devices1Img,
   },
   {
-    id: 'gal-2',
-    category: 'installations',
-    categoryLabel: 'Installations',
-    title: 'PLC & Control System Wiring (Sample Image)',
-    caption: 'Temporary industrial control installation photograph pending official company photos.',
-    image:
-      'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 'gal-3',
-    category: 'projects',
-    categoryLabel: 'Projects',
-    title: 'Precision Machining & Retrofitting (Sample Image)',
-    caption: 'Temporary automation project photograph pending official company photos.',
-    image:
-      'https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 'gal-4',
-    category: 'infrastructure',
-    categoryLabel: 'Infrastructure',
-    title: 'Industrial Workshop Floor (Sample Image)',
-    caption: 'Temporary workshop infrastructure photograph pending official company photos.',
-    image:
-      'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 'gal-5',
-    category: 'installations',
-    categoryLabel: 'Installations',
-    title: 'Control Electronics & Diagnostics (Sample Image)',
-    caption: 'Temporary automation electronics photograph pending official company photos.',
-    image:
-      'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    id: 'gal-6',
-    category: 'projects',
-    categoryLabel: 'Projects',
-    title: 'Automation Engineering & Testing (Sample Image)',
-    caption: 'Temporary engineering & testing photograph pending official company photos.',
-    image:
-      'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80',
+    id: 'gal-cnc-systems',
+    category: 'cnc-systems',
+    categoryLabel: 'CNC Systems & Drives',
+    orientation: 'landscape',
+    title: 'CNC Controllers, Drives, Motors & Automation Components',
+    caption:
+      'Collective showcase of FANUC, FAGOR, SIEMENS, and Fuji Electric drives and controllers alongside VFDs, encoders, MPGs, SMPS, transformers, relay cards, rotary tables, and cables.',
+    alt: 'CNC Controllers, Servo Drives, Motors, VFDs, Encoders, and Automation Components',
+    image: devices2Img,
   },
 ];
 

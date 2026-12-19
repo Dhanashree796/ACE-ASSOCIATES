@@ -388,8 +388,8 @@ export function Home() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <SectionHeading
               eyebrow="Gallery Preview"
-              title="Machinery, Installations & Infrastructure"
-              subtitle="Sample industrial visuals representing our automation and engineering work."
+              title="Machinery, Drives &amp; Automation Spares"
+              subtitle="CNC controllers, drives, interlock systems, and industrial automation spares."
             />
             <Button to="/gallery" variant="outline" className="shrink-0">
               Open Gallery
@@ -397,25 +397,25 @@ export function Home() {
             </Button>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
             {previewGallery.map((item) => (
               <Link
                 key={item.id}
                 to="/gallery"
-                className="group overflow-hidden rounded-lg border border-charcoal-200 bg-white shadow-[var(--shadow-card)]"
+                className="group overflow-hidden rounded-lg border border-charcoal-200 bg-white shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-elevated)]"
               >
-                <div className="overflow-hidden">
+                <div className="h-64 w-full overflow-hidden border-b border-charcoal-100 bg-white p-3">
                   <IndustrialImage
                     src={item.image}
-                    alt={item.title}
-                    className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    alt={item.alt || item.title}
+                    className="h-full w-full object-contain"
                   />
                 </div>
-                <div className="p-3.5">
+                <div className="p-4">
                   <p className="text-xs font-semibold text-brand-600">
                     {item.categoryLabel}
                   </p>
-                  <p className="mt-0.5 text-sm font-bold text-charcoal-900 truncate">
+                  <p className="mt-1 text-sm font-bold text-charcoal-900">
                     {item.title}
                   </p>
                 </div>
