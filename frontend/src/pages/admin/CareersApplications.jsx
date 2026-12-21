@@ -21,7 +21,7 @@ import {
 
 const STATUS_VARIANTS = {
   new: 'neutral',
-  reviewing: 'brand',
+  reviewing: 'navy',
   shortlisted: 'warning',
   rejected: 'danger',
   hired: 'success',
@@ -199,7 +199,15 @@ export function CareersApplications() {
       closeForm();
       fetchData();
     } catch (err) {
-      setFormError(err.message || 'Failed to create application');
+      const data = err.response?.data;
+      if (data?.details?.length) {
+        const fieldErrors = data.details.map((d) => `${d.field}: ${d.message}`).join('; ');
+        setFormError(`Validation failed: ${fieldErrors}`);
+      } else if (data?.message) {
+        setFormError(data.message);
+      } else {
+        setFormError('Failed to create application. Please try again.');
+      }
     } finally {
       setFormLoading(false);
     }
@@ -254,9 +262,9 @@ export function CareersApplications() {
         pageSize={pageSize}
         onPageChange={setPage}
         onRowAction={{
-          view: (row) => handleView(row.id),
-          edit: (row) => handleView(row.id),
-          delete: (row) => setDeleteId(row.id),
+          view: (row) => handleView(row._id),
+          edit: (row) => handleView(row._id),
+          delete: (row) => setDeleteId(row._id),
         }}
       />
 
@@ -470,6 +478,7 @@ export function CareersApplications() {
                   type="file"
                   accept=".pdf,.doc,.docx"
                   onChange={handleResumeChange}
+                  required
                   className="block w-full text-sm text-charcoal-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
                 />
               </div>

@@ -12,6 +12,7 @@ import {
 import { authenticate, authorize } from '../../middleware/auth.js';
 import validateRequest from '../../middleware/validateRequest.js';
 import { csrfOriginCheck } from '../../middleware/security.js';
+import multer from 'multer';
 
 const router = Router();
 
@@ -108,6 +109,7 @@ router.post(
   csrfOriginCheck,
   authenticate,
   authorize('admin'),
+  multer().none(),
   createEnquiryAdminValidation,
   validateRequest,
   createEnquiryAdmin

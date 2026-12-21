@@ -34,9 +34,10 @@ const toImageUrl = (req, image) => {
 
 const toProductResponse = (req, product) => {
   if (!product) return null;
+  const doc = product.toObject ? product.toObject() : product;
   return {
-    ...product,
-    images: (product.images || []).map((img) => ({
+    ...doc,
+    images: (doc.images || []).map((img) => ({
       ...img,
       url: toImageUrl(req, img),
     })),

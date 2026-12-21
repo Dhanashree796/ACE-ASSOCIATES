@@ -23,7 +23,7 @@ export function Services() {
     setError(null);
     try {
       const response = await api.get('/services');
-      setServices(response.data.data || []);
+      setServices(response.data?.data?.data || []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load services');
       setServices([]);

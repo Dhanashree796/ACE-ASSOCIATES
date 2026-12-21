@@ -48,9 +48,10 @@ const toImageUrl = (req, image) => {
 
 const toServiceResponse = (req, service) => {
   if (!service) return null;
+  const doc = service.toObject ? service.toObject() : service;
   return {
-    ...service,
-    image: service.image ? { ...service.image, url: toImageUrl(req, service.image) } : null,
+    ...doc,
+    image: doc.image ? { ...doc.image, url: toImageUrl(req, doc.image) } : null,
   };
 };
 

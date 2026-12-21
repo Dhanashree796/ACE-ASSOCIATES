@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { body, query } from 'express-validator';
 import {
   submitContactMessage,
+  createContactMessageAdmin,
   listContactMessages,
   getContactMessage,
   markContactMessageRead,
@@ -11,6 +12,7 @@ import {
 import { authenticate, authorize } from '../../middleware/auth.js';
 import validateRequest from '../../middleware/validateRequest.js';
 import { csrfOriginCheck } from '../../middleware/security.js';
+import multer from 'multer';
 
 const router = Router();
 
@@ -49,6 +51,18 @@ const submitContactValidation = [
 ];
 
 router.post('/', csrfOriginCheck, submitContactValidation, validateRequest, submitContactMessage);
+
+// Admin: Create contact message (auth required)
+router.post(
+  '/admin',
+  csrfOriginCheck,
+  authenticate,
+  authorize('admin'),
+  multer().none(),
+  submitContactValidation,
+  validateRequest,
+  createContactMessageAdmin
+);
 
 // Admin: List contact messages (auth required)
 const listContactValidation = [

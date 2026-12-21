@@ -20,7 +20,7 @@ import {
 
 const STATUS_VARIANTS = {
   new: 'neutral',
-  'in-progress': 'brand',
+  'in-progress': 'navy',
   responded: 'success',
   closed: 'danger',
 };
@@ -88,8 +88,8 @@ export function Enquiries() {
         pageSize,
         search,
       });
-      setData(response.data || []);
-      setTotal(response.total || 0);
+      setData(response.data?.data || []);
+      setTotal(response.data?.total || 0);
     } catch (err) {
       setError(err.message || 'Failed to load enquiries');
       setData([]);
@@ -174,7 +174,15 @@ export function Enquiries() {
       closeForm();
       fetchData();
     } catch (err) {
-      setFormError(err.message || 'Failed to create enquiry');
+      const data = err.response?.data;
+      if (data?.details?.length) {
+        const fieldErrors = data.details.map((d) => `${d.field}: ${d.message}`).join('; ');
+        setFormError(`Validation failed: ${fieldErrors}`);
+      } else if (data?.message) {
+        setFormError(data.message);
+      } else {
+        setFormError('Failed to create enquiry. Please try again.');
+      }
     } finally {
       setFormLoading(false);
     }
@@ -190,10 +198,10 @@ export function Enquiries() {
   const rowActions = {
     view: (row) => {},
     edit: (row) => {
-      setStatusId(row.id);
+      setStatusId(row._id);
       setNewStatus(row.status || 'new');
     },
-    delete: (row) => setDeleteId(row.id),
+    delete: (row) => setDeleteId(row._id),
   };
 
   return (

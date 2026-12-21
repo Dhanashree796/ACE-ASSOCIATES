@@ -14,6 +14,11 @@ export const submitContactMessage = asyncHandler(async (req, res) => {
   return sendSuccess(res, 201, { contactMessage }, 'Message submitted successfully');
 });
 
+export const createContactMessageAdmin = asyncHandler(async (req, res) => {
+  const contactMessage = await createContactMessage(req.body);
+  return sendSuccess(res, 201, { contactMessage }, 'Contact message created successfully');
+});
+
 export const listContactMessages = asyncHandler(async (req, res) => {
   const result = await getContactMessages({}, req.query);
   return sendSuccess(res, 200, result, 'Contact messages retrieved successfully');

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useCallback, useRef } from 'react';
 import { X } from 'lucide-react';
 
@@ -69,10 +70,12 @@ export function Modal({
       document.addEventListener('keydown', handleKeyDown);
       document.addEventListener('keydown', trapFocus);
 
-      // Focus the first focusable element when modal opens
+      // Focus the first focusable element when modal opens,
+      // but do not steal focus if something inside is already focused
       requestAnimationFrame(() => {
         const dialog = dialogRef.current;
         if (!dialog) return;
+        if (dialog.contains(document.activeElement)) return;
         const focusableElements = dialog.querySelectorAll(FOCUSABLE_SELECTORS);
         if (focusableElements.length > 0) {
           focusableElements[0].focus();
@@ -81,13 +84,12 @@ export function Modal({
         }
       });
 
-      // Restore focus to the previously active element when the modal closes
       return () => {
         wasOpen.current = false;
         document.body.style.overflow = '';
         document.removeEventListener('keydown', handleKeyDown);
         document.removeEventListener('keydown', trapFocus);
-        if (previousActiveElement.current) {
+        if (previousActiveElement.current?.isConnected) {
           previousActiveElement.current.focus();
         }
       };
@@ -99,7 +101,7 @@ export function Modal({
       document.body.style.overflow = '';
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('keydown', trapFocus);
-      if (previousActiveElement.current) {
+      if (previousActiveElement.current?.isConnected) {
         previousActiveElement.current.focus();
       }
     }
@@ -107,7 +109,7 @@ export function Modal({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <>
       {/* Overlay */}
       <div
@@ -115,18 +117,18 @@ export function Modal({
         onClick={handleOverlayClick}
       >
         <div
-          className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+          className="absolute inset-0 bg-charcoal-900/40 backdrop-blur-sm transition-opacity"
           aria-hidden="true"
         />
         {/* Modal surface */}
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            tabIndex={-1}
-            className={`relative z-50 w-full max-w-3xl mx-4 my-8 bg-white rounded-xl border border-charcoal-200 shadow-[var(--shadow-elevated)] animate-in fade-in slide-in-from-top-4 duration-200 overflow-hidden ${className}`}
-          >
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          tabIndex={-1}
+          className={`relative z-50 w-full max-w-3xl mx-4 my-8 bg-white rounded-xl border border-charcoal-200 shadow-[var(--shadow-elevated)] animate-in fade-in slide-in-from-top-4 duration-200 overflow-hidden ${className}`}
+        >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-charcoal-200 bg-charcoal-50">
             <h3 className="text-lg font-semibold text-charcoal-950">{title}</h3>
@@ -147,7 +149,8 @@ export function Modal({
           </div>
         </div>
       </div>
-    </>
+    </>,
+    document.body
   );
 }
 

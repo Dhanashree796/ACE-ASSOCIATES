@@ -29,7 +29,7 @@ export function Gallery() {
         api.get('/gallery'),
         api.get('/gallery/categories'),
       ]);
-      setGalleryItems(itemsResponse.data.data || []);
+      setGalleryItems(itemsResponse.data?.data?.data || []);
       setCategories(categoriesResponse.data.categories || []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load gallery');

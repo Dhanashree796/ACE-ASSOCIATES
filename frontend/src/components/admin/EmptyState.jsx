@@ -15,7 +15,7 @@ export function EmptyState({
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-charcoal-100 text-charcoal-500 mb-4 shrink-0">
         <Icon className="h-8 w-8" aria-hidden="true" />
       </div>
-      <h2 className="text-lg font-bold text-charcoal-950">{title}</h2>
+      <h2 className="text-lg font-bold text-charcoal-900">{title}</h2>
       {subtitle && (
         <p className="mt-2 text-sm text-charcoal-500 max-w-xs">{subtitle}</p>
       )}

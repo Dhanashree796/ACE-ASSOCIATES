@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Search, Trash2, Edit2, Eye, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Plus, Search, Trash2, Edit2 } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -181,7 +181,15 @@ export function Clients() {
       closeForm();
       fetchData();
     } catch (err) {
-      setFormError(err.message || 'Failed to save client');
+      const data = err.response?.data;
+      if (data?.details?.length) {
+        const fieldErrors = data.details.map((d) => `${d.field}: ${d.message}`).join('; ');
+        setFormError(`Validation failed: ${fieldErrors}`);
+      } else if (data?.message) {
+        setFormError(data.message);
+      } else {
+        setFormError('Failed to save client. Please try again.');
+      }
     } finally {
       setFormLoading(false);
     }
@@ -258,9 +266,9 @@ export function Clients() {
         pageSize={pageSize}
         onPageChange={setPage}
         onRowAction={{
-          view: (row) => handleToggleActive(row.id, row.isActive),
-          edit: (row) => openEdit(row.id),
-          delete: (row) => setDeleteId(row.id),
+          view: (row) => handleToggleActive(row._id, row.isActive),
+          edit: (row) => openEdit(row._id),
+          delete: (row) => setDeleteId(row._id),
         }}
       />
 

@@ -1,7 +1,7 @@
 import { Card } from '../common/Card';
 import { LoadingState } from '../common/LoadingState';
 import { EmptyState } from './EmptyState';
-import { Plus, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { Plus, Edit2, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 
 export function DataTable({
   columns,
@@ -14,7 +14,6 @@ export function DataTable({
   pageSize = 10,
   total = 0,
   onPageChange,
-  onSearchChange,
   searchValue = '',
   className = '',
 }) {
@@ -54,8 +53,8 @@ export function DataTable({
             {hasData ? (
               data.map((row) => (
                 <tr
-                  key={row.id}
-                  className="border-b border-charcoal-200 hover:bg-charcoal-50 transition-colors"
+                  key={row._id}
+                  className="border-b border-charcoal-100 hover:bg-charcoal-50 transition-colors"
                 >
                   {columns.map((col) => (
                     <td key={col.key} className="px-4 py-4 text-charcoal-900">
@@ -71,7 +70,7 @@ export function DataTable({
                           <button
                             type="button"
                             onClick={() => onRowAction.view(row)}
-                            className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md text-charcoal-400 hover:text-brand-600 hover:bg-charcoal-100 cursor-pointer"
+                            className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md text-charcoal-400 hover:text-brand-600 hover:bg-brand-50/20 cursor-pointer"
                             aria-label={`View ${row.id}`}
                           >
                             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -81,10 +80,10 @@ export function DataTable({
                           <button
                             type="button"
                             onClick={() => onRowAction.edit(row)}
-                            className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md text-charcoal-400 hover:text-brand-600 hover:bg-charcoal-100 cursor-pointer"
+                            className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md text-charcoal-400 hover:text-brand-600 hover:bg-brand-50/20 cursor-pointer"
                             aria-label={`Edit ${row.id}`}
                           >
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         )}
                         {onRowAction.delete && (
@@ -130,7 +129,7 @@ export function DataTable({
               type="button"
               disabled={page <= 1}
               onClick={() => onPageChange && onPageChange(page - 1)}
-              className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md border border-charcoal-300 bg-white px-3 text-xs font-medium text-charcoal-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-charcoal-50 cursor-pointer"
+              className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md border border-charcoal-300 bg-white px-3 text-xs font-medium text-charcoal-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-charcoal-50 transition-colors"
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -141,7 +140,7 @@ export function DataTable({
               type="button"
               disabled={page >= totalPages}
               onClick={() => onPageChange && onPageChange(page + 1)}
-              className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md border border-charcoal-300 bg-white px-3 text-xs font-medium text-charcoal-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-charcoal-50 cursor-pointer"
+              className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md border border-charcoal-300 bg-white px-3 text-xs font-medium text-charcoal-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-charcoal-50 transition-colors"
             >
               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>

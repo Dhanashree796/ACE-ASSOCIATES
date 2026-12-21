@@ -5,12 +5,15 @@ import {
   Button,
   Card,
   Container,
+  Modal,
   PageHero,
   SectionHeading,
 } from '../../components/common';
 import { DataTable, EmptyState, PageHeader, ConfirmDialog } from '../../components/admin';
 import {
   fetchContactMessages,
+  getContactMessage,
+  createContactMessage,
   deleteContactMessage,
   markContactRead,
   addContactNote,
@@ -32,6 +35,14 @@ const COLUMNS = [
   { key: 'createdAt', label: 'Received' },
 ];
 
+const INITIAL_FORM = {
+  name: '',
+  email: '',
+  phone: '',
+  subject: '',
+  message: '',
+};
+
 export function ContactMessages() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -46,6 +57,11 @@ export function ContactMessages() {
   const [noteText, setNoteText] = useState('');
   const [noteLoading, setNoteLoading] = useState(false);
 
+  const [formMode, setFormMode] = useState(null);
+  const [formLoading, setFormLoading] = useState(false);
+  const [formError, setFormError] = useState(null);
+  const [formData, setFormData] = useState(INITIAL_FORM);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -55,8 +71,8 @@ export function ContactMessages() {
         pageSize,
         search,
       });
-      setData(response.data || []);
-      setTotal(response.total || 0);
+      setData(response.data?.data || []);
+      setTotal(response.data?.total || 0);
     } catch (err) {
       setError(err.message || 'Failed to load contact messages');
       setData([]);
@@ -108,12 +124,55 @@ export function ContactMessages() {
     }
   };
 
+  const openCreate = () => {
+    setFormMode('create');
+    setFormData(INITIAL_FORM);
+    setFormError(null);
+  };
+
+  const closeForm = () => {
+    setFormMode(null);
+    setFormData(INITIAL_FORM);
+    setFormError(null);
+  };
+
+  const handleCreateSubmit = async (event) => {
+    event.preventDefault();
+    setFormError(null);
+
+    const formDataObj = new FormData();
+    formDataObj.append('name', formData.name);
+    formDataObj.append('email', formData.email);
+    formDataObj.append('phone', formData.phone);
+    formDataObj.append('subject', formData.subject);
+    formDataObj.append('message', formData.message);
+
+    setFormLoading(true);
+    try {
+      await createContactMessage(formDataObj);
+      closeForm();
+      fetchData();
+    } catch (err) {
+      const data = err.response?.data;
+      if (data?.details?.length) {
+        const fieldErrors = data.details.map((d) => `${d.field}: ${d.message}`).join('; ');
+        setFormError(`Validation failed: ${fieldErrors}`);
+      } else if (data?.message) {
+        setFormError(data.message);
+      } else {
+        setFormError('Failed to create contact message. Please try again.');
+      }
+    } finally {
+      setFormLoading(false);
+    }
+  };
+
   const rowActions = {
-    view: (row) => handleMarkRead(row.id),
+    view: (row) => handleMarkRead(row._id),
     edit: (row) => {
-      setNoteId(row.id);
+      setNoteId(row._id);
     },
-    delete: (row) => setDeleteId(row.id),
+    delete: (row) => setDeleteId(row._id),
   };
 
   return (
@@ -140,7 +199,7 @@ export function ContactMessages() {
               }}
               className="w-full sm:w-72 rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
             />
-            <Button variant="primary" size="sm">
+            <Button variant="primary" size="sm" onClick={openCreate}>
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               New Message
             </Button>
@@ -204,6 +263,107 @@ export function ContactMessages() {
             </div>
           </form>
         </Card>
+      )}
+
+      {formMode === 'create' && (
+        <Modal
+          isOpen={formMode === 'create'}
+          onClose={closeForm}
+          title="Create Contact Message"
+          loading={formLoading}
+        >
+          {formError && (
+            <div className="mb-4 p-3 rounded-md border border-red-200 bg-red-50 text-red-900 text-sm">
+              {formError}
+            </div>
+          )}
+          <form onSubmit={handleCreateSubmit} className="space-y-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2">
+              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+                Name <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="John Doe"
+                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
+                required
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+                Email <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                placeholder="john@example.com"
+                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+                Phone
+              </label>
+              <input
+                type="tel"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                placeholder="+1 234 567 8900"
+                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+                Subject <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={formData.subject}
+                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                placeholder="Inquiry about services"
+                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
+                required
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+                Message <span className="text-red-500">*</span>
+              </label>
+              <textarea
+                rows={4}
+                value={formData.message}
+                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                placeholder="Describe your message..."
+                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors resize-y"
+                required
+              />
+            </div>
+            <div className="md:col-span-2 flex justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                type="button"
+                onClick={closeForm}
+                disabled={formLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                type="submit"
+                loading={formLoading}
+                disabled={formLoading}
+              >
+                Create Message
+              </Button>
+            </div>
+          </form>
+        </Modal>
       )}
 
       <ConfirmDialog

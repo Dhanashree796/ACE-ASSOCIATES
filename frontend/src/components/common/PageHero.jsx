@@ -1,3 +1,4 @@
+
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import Container from './Container';
@@ -16,7 +17,9 @@ export function PageHero({
   return (
     <section
       className={`relative overflow-hidden border-b ${
-        hasBg ? 'border-charcoal-900 bg-charcoal-950 text-white' : 'border-charcoal-200 bg-white'
+        hasBg
+          ? 'border-charcoal-900 bg-charcoal-950 text-white'
+          : 'border-charcoal-200 bg-white'
       }`}
     >
       {hasBg ? (
@@ -29,13 +32,18 @@ export function PageHero({
           <div className="absolute inset-0 bg-black/20" />
         </div>
       ) : (
-        <div className="absolute inset-x-0 top-0 h-1 bg-brand-600" aria-hidden="true" />
+        <div
+          className="absolute inset-x-0 top-0 h-1 bg-brand-600"
+          aria-hidden="true"
+        />
       )}
 
       <Container
-        className={`relative z-10 ${hasBg ? 'py-16 sm:py-20 lg:py-28' : 'py-10 sm:py-14 lg:py-16'} ${
-          centered ? 'text-center' : ''
-        }`}
+        className={`relative z-10 ${
+          hasBg
+            ? 'py-16 sm:py-20 lg:py-28'
+            : 'py-10 sm:py-14 lg:py-16'
+        } ${centered ? 'text-center' : ''}`}
       >
         {breadcrumbLabel && (
           <nav
@@ -46,10 +54,13 @@ export function PageHero({
           >
             <Link
               to="/"
-              className={`transition-colors ${hasBg ? 'hover:text-brand-400' : 'hover:text-brand-600'}`}
+              className={`transition-colors ${
+                hasBg ? 'hover:text-brand-400' : 'hover:text-brand-600'
+              }`}
             >
               Home
             </Link>
+
             {centered ? (
               <span
                 className="h-1.5 w-1.5 rounded-full bg-brand-500"
@@ -57,11 +68,19 @@ export function PageHero({
               />
             ) : (
               <ChevronRight
-                className={`h-4 w-4 ${hasBg ? 'text-brand-500' : 'text-charcoal-300'}`}
+                className={`h-4 w-4 ${
+                  hasBg ? 'text-brand-500' : 'text-charcoal-300'
+                }`}
                 aria-hidden="true"
               />
             )}
-            <span className={hasBg ? 'text-white' : 'text-charcoal-900'} aria-current="page">
+
+            <span
+              className={
+                hasBg ? 'text-white' : 'text-charcoal-900'
+              }
+              aria-current="page"
+            >
               {breadcrumbLabel}
             </span>
           </nav>

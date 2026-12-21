@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ExternalLink, LayoutDashboard, LogOut, Menu, X, BriefcaseBusiness } from 'lucide-react';
 import { Badge, BrandLogo } from '../common';
+import { ErrorBoundary } from '../admin/ErrorBoundary';
 import { useAuth } from '../../hooks/useAuth';
 
 const ADMIN_NAV_LINKS = [
@@ -41,21 +42,23 @@ export function AdminLayout() {
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-white text-charcoal-600">
-      <div className="flex h-16 items-center justify-between border-b border-charcoal-200 px-5 shrink-0">
+    <div className="flex h-full flex-col bg-charcoal-950 text-charcoal-300">
+      {/* Header */}
+      <div className="flex h-16 items-center justify-between border-b border-charcoal-800 px-5 shrink-0">
         <Link to="/admin" className="rounded-md">
-          <BrandLogo variant="light" />
+          <BrandLogo variant="dark" />
         </Link>
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
           aria-label="Close admin sidebar"
-          className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md text-charcoal-400 hover:bg-charcoal-50 lg:hidden"
+          className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md text-charcoal-400 hover:bg-charcoal-900 lg:hidden"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 
+      {/* Navigation */}
       <nav aria-label="Admin" className="flex-1 overflow-y-auto space-y-1 px-3 py-5">
         {ADMIN_NAV_LINKS.map(({ label, path }) => {
           const Icon = ICON_MAP[label] || LayoutDashboard;
@@ -66,10 +69,10 @@ export function AdminLayout() {
               end={path === '/admin'}
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors ${
+                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-brand-50 text-brand-700'
-                    : 'text-charcoal-600 hover:bg-charcoal-50 hover:text-charcoal-900'
+                    ? 'bg-orange-500/10 text-white border border-orange-500/20'
+                    : 'text-charcoal-400 hover:bg-charcoal-900 hover:text-white'
                 }`
               }
             >
@@ -80,10 +83,11 @@ export function AdminLayout() {
         })}
       </nav>
 
-      <div className="border-t border-charcoal-200 p-4 space-y-2 shrink-0">
+      {/* Profile & Logout */}
+      <div className="border-t border-charcoal-800 p-5 shrink-0">
         <Link
           to="/"
-          className="flex items-center justify-between rounded-md px-3 py-2 text-xs font-medium text-charcoal-600 hover:bg-charcoal-50 hover:text-charcoal-900"
+          className="flex items-center justify-between rounded-md px-3 py-2 text-xs font-medium text-charcoal-400 hover:bg-charcoal-900 hover:text-white transition-colors"
         >
           <span>View Public Website</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -91,7 +95,7 @@ export function AdminLayout() {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-800 cursor-pointer"
+          className="mt-3 flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs font-semibold text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           <span>Sign Out</span>
@@ -103,7 +107,7 @@ export function AdminLayout() {
   return (
     <div className="min-h-[100vh] bg-charcoal-50 text-charcoal-900">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-charcoal-200 bg-white lg:block lg:fixed lg:top-0 lg:left-0 lg:z-40 lg:h-[100vh]">
+      <aside className="hidden w-64 shrink-0 border-r border-charcoal-200 bg-charcoal-950 lg:block lg:fixed lg:top-0 lg:left-0 lg:z-40 lg:h-[100vh]">
         {sidebarContent}
       </aside>
 
@@ -111,11 +115,11 @@ export function AdminLayout() {
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-charcoal-900/40"
+            className="fixed inset-0 bg-charcoal-950/80 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 max-w-xs shrink-0 bg-white border-r border-charcoal-200">
+          <aside className="relative z-10 w-64 max-w-xs shrink-0 bg-charcoal-950 border-r border-charcoal-800">
             {sidebarContent}
           </aside>
         </div>
@@ -123,7 +127,7 @@ export function AdminLayout() {
 
       {/* Main Content Area */}
       <div className="min-h-[100vh] flex flex-col lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-charcoal-200 bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-charcoal-200 bg-white px-4 sm:px-6 shadow-header">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -157,7 +161,7 @@ export function AdminLayout() {
               type="button"
               onClick={handleLogout}
               aria-label="Sign out"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-charcoal-200 px-3 py-1.5 text-xs font-semibold text-charcoal-700 hover:border-brand-600 hover:bg-brand-50 hover:text-brand-700 cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-charcoal-200 px-3 py-1.5 text-xs font-semibold text-charcoal-700 hover:border-brand-600 hover:bg-brand-50 hover:text-brand-700 cursor-pointer transition-colors"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Logout</span>
@@ -166,7 +170,9 @@ export function AdminLayout() {
         </header>
 
         <main id="admin-main" className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
     </div>

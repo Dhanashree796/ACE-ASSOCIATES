@@ -55,6 +55,7 @@ export const deleteEnquiry = (id) => adminDelete(`/enquiries/${id}`);
 // Module: Contact Messages
 export const fetchContactMessages = (params) => adminGet('/contact', params);
 export const getContactMessage = (id) => adminGet(`/contact/${id}`);
+export const createContactMessage = (body) => adminPost('/contact/admin', body);
 export const markContactRead = (id) => adminPatch(`/contact/${id}/read`);
 export const addContactNote = (id, note) =>
   adminPatch(`/contact/${id}/notes`, { note });

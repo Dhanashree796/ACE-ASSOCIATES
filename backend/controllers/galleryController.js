@@ -24,9 +24,10 @@ const toImageUrl = (req, image) => {
 
 const toGalleryResponse = (req, item) => {
   if (!item) return null;
+  const doc = item.toObject ? item.toObject() : item;
   return {
-    ...item,
-    images: (item.images || []).map((img) => ({
+    ...doc,
+    images: (doc.images || []).map((img) => ({
       ...img,
       url: toImageUrl(req, img),
     })),

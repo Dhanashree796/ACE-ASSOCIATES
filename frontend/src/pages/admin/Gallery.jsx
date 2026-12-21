@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Search, Trash2, Edit2, Eye, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Plus, Search, Trash2, Edit2 } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -68,8 +68,8 @@ export function GalleryAdmin() {
     setError(null);
     try {
       const response = await fetchGallery({ page, pageSize, search });
-      setData(response.data || []);
-      setTotal(response.total || 0);
+      setData(response.data?.data || []);
+      setTotal(response.data?.total || 0);
     } catch (err) {
       setError(err.message || 'Failed to load gallery items');
       setData([]);
@@ -180,7 +180,15 @@ export function GalleryAdmin() {
       closeForm();
       fetchData();
     } catch (err) {
-      setFormError(err.message || 'Failed to save gallery item');
+      const data = err.response?.data;
+      if (data?.details?.length) {
+        const fieldErrors = data.details.map((d) => `${d.field}: ${d.message}`).join('; ');
+        setFormError(`Validation failed: ${fieldErrors}`);
+      } else if (data?.message) {
+        setFormError(data.message);
+      } else {
+        setFormError('Failed to save gallery item. Please try again.');
+      }
     } finally {
       setFormLoading(false);
     }
@@ -257,9 +265,9 @@ export function GalleryAdmin() {
         pageSize={pageSize}
         onPageChange={setPage}
         onRowAction={{
-          view: (row) => handleToggleVisible(row.id, row.isActive),
-          edit: (row) => openEdit(row.id),
-          delete: (row) => setDeleteId(row.id),
+          view: (row) => handleToggleVisible(row._id, row.isActive),
+          edit: (row) => openEdit(row._id),
+          delete: (row) => setDeleteId(row._id),
         }}
       />
 

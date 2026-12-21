@@ -26,7 +26,7 @@ export function Clients() {
         api.get('/clients'),
         api.get('/clients/industries'),
       ]);
-      setClients(clientsResponse.data.data || []);
+      setClients(clientsResponse.data?.data?.data || []);
       setIndustries(industriesResponse.data.industries || []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load clients');

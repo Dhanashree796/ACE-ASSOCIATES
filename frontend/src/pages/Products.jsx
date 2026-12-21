@@ -28,7 +28,7 @@ export function Products() {
         api.get('/products'),
         api.get('/products/categories'),
       ]);
-      setProducts(productResponse.data.data || []);
+      setProducts(productResponse.data?.data?.data || []);
       setCategories(categoryResponse.data.categories || []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load products');

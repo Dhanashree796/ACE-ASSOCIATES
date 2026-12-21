@@ -5,11 +5,13 @@ const VARIANT_CLASSES = {
   primary:
     'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 border border-transparent shadow-xs',
   secondary:
-    'bg-charcoal-900 text-white hover:bg-charcoal-800 active:bg-charcoal-950 border border-transparent shadow-xs',
+    'bg-navy-900 text-white hover:bg-navy-800 active:bg-navy-950 border border-transparent shadow-xs',
   outline:
     'bg-white text-charcoal-900 border border-charcoal-300 hover:border-brand-600 hover:text-brand-700',
   ghost:
     'bg-transparent text-charcoal-700 hover:bg-charcoal-100 hover:text-charcoal-950 border border-transparent',
+  danger:
+    'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 border border-transparent shadow-xs',
 };
 
 const SIZE_CLASSES = {

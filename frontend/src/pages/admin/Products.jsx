@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Search, Trash2, Edit2, Eye, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Plus, Search, Trash2, Edit2 } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -68,8 +68,8 @@ export function Products() {
     setError(null);
     try {
       const response = await fetchProducts({ page, pageSize, search });
-      setData(response.data || []);
-      setTotal(response.total || 0);
+      setData(response.data?.data || []);
+      setTotal(response.data?.total || 0);
     } catch (err) {
       setError(err.message || 'Failed to load products');
       setData([]);
@@ -184,7 +184,15 @@ export function Products() {
       closeForm();
       fetchData();
     } catch (err) {
-      setFormError(err.message || 'Failed to save product');
+      const data = err.response?.data;
+      if (data?.details?.length) {
+        const fieldErrors = data.details.map((d) => `${d.field}: ${d.message}`).join('; ');
+        setFormError(`Validation failed: ${fieldErrors}`);
+      } else if (data?.message) {
+        setFormError(data.message);
+      } else {
+        setFormError('Failed to save product. Please try again.');
+      }
     } finally {
       setFormLoading(false);
     }
@@ -261,9 +269,9 @@ export function Products() {
         pageSize={pageSize}
         onPageChange={setPage}
         onRowAction={{
-          view: (row) => handleToggleActive(row.id, row.isActive),
-          edit: (row) => openEdit(row.id),
-          delete: (row) => setDeleteId(row.id),
+          view: (row) => handleToggleActive(row._id, row.isActive),
+          edit: (row) => openEdit(row._id),
+          delete: (row) => setDeleteId(row._id),
         }}
       />
 
@@ -276,7 +284,7 @@ export function Products() {
           loading={formLoading}
         >
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-charcoal-950">
+            <h2 className="text-lg font-bold text-charcoal-950">
               {formMode === 'create' ? 'Add New Product' : 'Edit Product'}
             </h2>
             <Button
@@ -403,39 +411,41 @@ export function Products() {
                   onChange={handleImageChange}
                   className="block w-full text-sm text-charcoal-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
                 />
+                {imagePreviews.filter((p) => p.source === 'new').length > 0 && (
+                  <p className="text-xs text-charcoal-500">
+                    {imagePreviews.filter((p) => p.source === 'new').length} image(s) selected. Upload on save.
+                  </p>
+                )}
               </div>
-              {imagePreviews.filter((p) => p.source === 'new').length > 0 && (
-                <p className="text-xs text-charcoal-500">
-                  {imagePreviews.filter((p) => p.source === 'new').length} image(s) selected. Upload on save.
-                </p>
-              )}
             </div>
 
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formData.isActive}
-                  onChange={(e) =>
-                    setFormData({ ...formData, isActive: e.target.checked })
-                  }
-                  className="rounded border-charcoal-300 text-brand-600 focus:ring-brand-500"
-                />
-                Active
-              </label>
-            </div>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formData.isFeatured}
-                  onChange={(e) =>
-                    setFormData({ ...formData, isFeatured: e.target.checked })
-                  }
-                  className="rounded border-charcoal-300 text-brand-600 focus:ring-brand-500"
-                />
-                Featured Product
-              </label>
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isActive}
+                    onChange={(e) =>
+                      setFormData({ ...formData, isActive: e.target.checked })
+                    }
+                    className="rounded border-charcoal-300 text-brand-600 focus:ring-brand-500"
+                  />
+                  Active
+                </label>
+              </div>
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isFeatured}
+                    onChange={(e) =>
+                      setFormData({ ...formData, isFeatured: e.target.checked })
+                    }
+                    className="rounded border-charcoal-300 text-brand-600 focus:ring-brand-500"
+                  />
+                  Featured Product
+                </label>
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-6">
@@ -458,6 +468,16 @@ export function Products() {
           </form>
         </Modal>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteId)}
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => handleDelete(deleteId)}
+        title="Delete Product"
+        message="This product will be permanently removed and cannot be recovered."
+        confirmLabel="Delete"
+        loading={deleteLoading}
+      />
     </Container>
   );
 }

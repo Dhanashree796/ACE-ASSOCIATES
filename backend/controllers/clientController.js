@@ -25,14 +25,15 @@ const toImageUrl = (req, image) => {
 
 const toClientResponse = (req, client) => {
   if (!client) return null;
+  const doc = client.toObject ? client.toObject() : client;
   return {
-    ...client,
-    logo: client.logo ? { ...client.logo, url: toImageUrl(req, client.logo) } : null,
+    ...doc,
+    logo: doc.logo ? { ...doc.logo, url: toImageUrl(req, doc.logo) } : null,
   };
 };
 
 export const listClients = asyncHandler(async (req, res) => {
-  const result = await getClients({ ...req.query });
+  const result = await getClients({ ...req.query, forPublic: true });
   const data = result.data.map((c) => toClientResponse(req, c));
   return sendSuccess(res, 200, { ...result, data }, 'Clients retrieved successfully');
 });
