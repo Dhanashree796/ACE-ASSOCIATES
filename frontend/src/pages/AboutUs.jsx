@@ -1,41 +1,85 @@
-import { useEffect } from 'react';
-import { Award, Building2, Compass, Target, UserCheck, Users } from 'lucide-react';
-import {
-  Card,
-  Container,
-  CtaBanner,
-  IndustrialImage,
-  PageHero,
-  SectionHeading,
-} from '../components/common';
+import { Fragment, useEffect } from 'react';
+import { Award, Building2, Compass, Target, Users } from 'lucide-react';
+import { Container, CtaBanner, PageHero } from '../components/common';
 import { COMPANY_INFO } from '../data/companyInfo';
 import heroBg from '../assets/hero/hero-bg.png';
+import cncLatheLeft from '../assets/about/cnc-lathe-left.jpg';
+import automationPanelRight from '../assets/about/automation-panel-right.jpg';
+
+const COMPANY_HEADLINE = 'Industrial Automation & CNC Engineering Since 2005–06.';
+
+function renderHeadingWords(text) {
+  let charIndex = 0;
+
+  return text.split(' ').map((word, wordIndex) => (
+    <Fragment key={`${word}-${wordIndex}`}>
+      <span className="ace-heading-word">
+        {Array.from(word).map((char) => (
+          <span
+            className="ace-heading-char"
+            style={{ '--char-index': charIndex++ }}
+            key={`${char}-${charIndex}`}
+          >
+            {char}
+          </span>
+        ))}
+      </span>
+      {wordIndex < text.split(' ').length - 1 ? ' ' : null}
+    </Fragment>
+  ));
+}
 
 export function AboutUs() {
   useEffect(() => {
     const cards = Array.from(
       document.querySelectorAll('.ace-about-highlight.reveal-up'),
     );
-    if (cards.length === 0) return;
+    const companyItems = Array.from(
+      document.querySelectorAll('.ace-company-reveal'),
+    );
+    const allItems = [...cards, ...companyItems];
+    if (allItems.length === 0) return;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      cards.forEach((card) => card.classList.add('is-visible'));
+      allItems.forEach((el) => el.classList.add('is-visible'));
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.65 },
-    );
+    const observers = [];
 
-    cards.forEach((card) => observer.observe(card));
-    return () => observer.disconnect();
+    if (cards.length > 0) {
+      const cardObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            cardObserver.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.65 },
+      );
+      cards.forEach((card) => cardObserver.observe(card));
+      observers.push(cardObserver);
+    }
+
+    if (companyItems.length > 0) {
+      const companyObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+            } else {
+              entry.target.classList.remove('is-visible');
+            }
+          });
+        },
+        { threshold: 0.2 },
+      );
+      companyItems.forEach((el) => companyObserver.observe(el));
+      observers.push(companyObserver);
+    }
+
+    return () => observers.forEach((observer) => observer.disconnect());
   }, []);
 
   return (
@@ -114,82 +158,112 @@ export function AboutUs() {
         </Container>
       </section>
 
-      {/* Company Background & Proprietor */}
-      <section className="py-16 sm:py-20 bg-[#fff4ed]">
-        <Container>
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <SectionHeading
-                eyebrow="Company Background"
-                title="Two Decades of Industrial Automation Expertise"
-                subtitle={`${COMPANY_INFO.name} was established in ${COMPANY_INFO.established} with a focused commitment to supporting manufacturing industries with dependable ${COMPANY_INFO.tagline.toLowerCase()}s.`}
+      {/* Company Background */}
+      <section className="ace-company-bg" aria-labelledby="company-background-title">
+        <Container size="full" className="ace-company-bg__inner">
+          <div
+            className="ace-company-bg__image ace-company-bg__image--left ace-company-reveal"
+            style={{ '--reveal-delay': '0ms' }}
+          >
+            <div className="ace-company-bg__float">
+              <img
+                src={cncLatheLeft}
+                alt="CNC lathe machine in an industrial machine shop"
+                loading="lazy"
               />
-              <p className="mt-4 text-sm leading-relaxed text-charcoal-600 sm:text-base">
-                Operating from {COMPANY_INFO.address}, we work closely with
-                foundries, automotive component manufacturers, and engineering
-                units to design special purpose CNC machines, retrofit legacy
-                equipment, install PLC control systems, and supply critical
-                automation spares.
-              </p>
-
-              <div className="mt-6 rounded-lg border border-charcoal-200 bg-white p-5">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-                    <UserCheck className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">
-                      Proprietor
-                    </p>
-                    <p className="text-base font-bold text-charcoal-950">
-                      {COMPANY_INFO.proprietor}
-                    </p>
-                  </div>
-                </div>
-              </div>
             </div>
+          </div>
 
-            <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-xl border border-charcoal-200 shadow-[var(--shadow-card)]">
-                <IndustrialImage
-                  src="https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?auto=format&fit=crop&w=1000&q=80"
-                  alt="Industrial CNC machining and automation engineering"
-                  className="h-80 w-full object-cover"
-                />
-              </div>
+          <div className="ace-company-bg__content">
+            <p
+              className="ace-company-bg__eyebrow ace-company-reveal"
+              style={{ '--reveal-delay': '80ms' }}
+            >
+              Company Background
+            </p>
+            <h2
+              id="company-background-title"
+              className="ace-company-bg__title ace-company-reveal"
+              style={{ '--reveal-delay': '140ms' }}
+              aria-label={COMPANY_HEADLINE}
+            >
+              <span aria-hidden="true">
+                {renderHeadingWords(COMPANY_HEADLINE)}
+              </span>
+            </h2>
+            <div
+              className="ace-company-bg__copy ace-company-reveal"
+              style={{ '--reveal-delay': '220ms' }}
+            >
+              <p>
+                <strong>ACE ASSOCIATES</strong> was established in{' '}
+                {COMPANY_INFO.established} and operates from G72/G73, M.I.D.C.,
+                Gokulshirgaon, Kolhapur. We work in Industrial Automation &amp;
+                CNC Engineering.
+              </p>
+              <p>
+                Our work includes Special Purpose CNC Machines, CNC Retrofitting
+                and Machine Reconditioning, PLC Installations and Automation
+                Software.
+              </p>
+              <p>
+                We also supply Mechanical and Electrical Automation Spares. The
+                company is led by Proprietor {COMPANY_INFO.proprietor}.
+              </p>
+            </div>
+          </div>
+
+          <div
+            className="ace-company-bg__image ace-company-bg__image--right ace-company-reveal"
+            style={{ '--reveal-delay': '0ms' }}
+          >
+            <div className="ace-company-bg__float">
+              <img
+                src={automationPanelRight}
+                alt="Industrial automation control panel with digital displays"
+                loading="lazy"
+              />
             </div>
           </div>
         </Container>
       </section>
 
       {/* Engineering Team & Infrastructure */}
-      <section className="py-16 sm:py-20 bg-[#fff4ed]">
+      <section className="ace-team-section">
         <Container>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <Card padding="lg" className="bg-white">
-              <Users className="h-7 w-7 text-brand-600" aria-hidden="true" />
-              <h3 className="mt-4 text-xl font-bold text-charcoal-950">
-                Engineering Team
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
-                Our multidisciplinary engineering capability spans mechanical
-                reconditioning, electrical control panel assembly, CNC
-                retrofitting, and PLC/HMI software development—supporting clients
-                from requirement analysis to shop-floor commissioning.
-              </p>
-            </Card>
+          <div className="ace-team-grid">
+            <article className="ace-team-card">
+              <div className="ace-team-card__head">
+                <span className="ace-team-card__icon" aria-hidden="true">
+                  <Users />
+                </span>
+                <h3 className="ace-team-card__title">Engineering Team</h3>
+              </div>
+              <div className="ace-team-card__body">
+                <p className="ace-team-card__desc">
+                  Our multidisciplinary engineering capability spans mechanical
+                  reconditioning, electrical control panel assembly, CNC
+                  retrofitting, and PLC/HMI software development—supporting clients
+                  from requirement analysis to shop-floor commissioning.
+                </p>
+              </div>
+            </article>
 
-            <Card padding="lg" className="bg-white">
-              <Building2 className="h-7 w-7 text-brand-600" aria-hidden="true" />
-              <h3 className="mt-4 text-xl font-bold text-charcoal-950">
-                Infrastructure
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
-                Located at {COMPANY_INFO.address}, our workshop and engineering
-                setup supports machine assembly, electrical panel fabrication,
-                testing, and spares stocking for industrial automation projects.
-              </p>
-            </Card>
+            <article className="ace-team-card">
+              <div className="ace-team-card__head">
+                <span className="ace-team-card__icon" aria-hidden="true">
+                  <Building2 />
+                </span>
+                <h3 className="ace-team-card__title">Infrastructure</h3>
+              </div>
+              <div className="ace-team-card__body">
+                <p className="ace-team-card__desc">
+                  Located at {COMPANY_INFO.address}, our workshop and engineering
+                  setup supports machine assembly, electrical panel fabrication,
+                  testing, and spares stocking for industrial automation projects.
+                </p>
+              </div>
+            </article>
           </div>
         </Container>
       </section>

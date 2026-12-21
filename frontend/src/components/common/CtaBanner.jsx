@@ -16,7 +16,7 @@ export function CtaBanner({
     ? 'bg-[#fff4ed] py-14 text-charcoal-900 sm:py-16'
     : 'bg-charcoal-900 py-14 text-white sm:py-16';
   const panelClasses = isLight
-    ? 'border-charcoal-200 bg-white'
+    ? 'border-charcoal-800 bg-black'
     : 'border-charcoal-800 bg-charcoal-950/60';
 
   return (
@@ -29,18 +29,10 @@ export function CtaBanner({
             <p className="text-xs font-bold uppercase tracking-widest text-brand-400">
               {eyebrow}
             </p>
-            <h2
-              className={`mt-2 text-2xl font-bold tracking-tight sm:text-3xl ${
-                isLight ? 'text-charcoal-950' : 'text-white'
-              }`}
-            >
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {title}
             </h2>
-            <p
-              className={`mt-3 text-sm leading-relaxed sm:text-base ${
-                isLight ? 'text-charcoal-600' : 'text-charcoal-300'
-              }`}
-            >
+            <p className="mt-3 text-sm leading-relaxed text-charcoal-300 sm:text-base">
               {subtitle}
             </p>
           </div>
