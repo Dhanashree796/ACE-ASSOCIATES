@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu } from 'lucide-react';
-import { ENQUIRY_CTA, PRIMARY_NAV_ITEMS } from '../../data/companyInfo';
+import { ChevronDown, Mail, MapPin, Menu, PhoneCall } from 'lucide-react';
+import {
+  COMPANY_INFO,
+  ENQUIRY_CTA,
+  PRIMARY_NAV_ITEMS,
+} from '../../data/companyInfo';
 import { BrandLogo, Button, Container } from '../common';
 import MobileNavigation from './MobileNavigation';
 
@@ -47,7 +51,30 @@ export function Navbar() {
             : 'border-charcoal-200/80'
         }`}
       >
-        <div className="h-1 w-full bg-brand-600" aria-hidden="true" />
+        <div className="bg-brand-600 text-white">
+          <Container className="flex min-h-9 items-center justify-between gap-4 py-2 text-xs font-medium">
+            <a
+              href={`mailto:${COMPANY_INFO.email}`}
+              className="hidden items-center gap-2 transition-colors hover:text-white/80 sm:flex"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              <span>{COMPANY_INFO.email}</span>
+            </a>
+            <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-end">
+              <a
+                href={`tel:${COMPANY_INFO.phones[0]}`}
+                className="inline-flex items-center gap-2 whitespace-nowrap transition-colors hover:text-white/80"
+              >
+                <PhoneCall className="h-4 w-4" aria-hidden="true" />
+                <span>{COMPANY_INFO.phones[0]}</span>
+              </a>
+              <span className="hidden items-center gap-2 whitespace-nowrap md:inline-flex">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                <span>Kolhapur, Maharashtra</span>
+              </span>
+            </div>
+          </Container>
+        </div>
         <Container className="flex h-16 items-center justify-between gap-4 lg:h-20">
           <Link
             to="/"

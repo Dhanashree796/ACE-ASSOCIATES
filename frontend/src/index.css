@@ -103,11 +103,31 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
-/* Hero entrance effect (Thermafield-style reveal) */
+/* Hero entrance effects */
 @keyframes hero-fade-up {
   from {
     opacity: 0;
     transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(42px);
   }
   to {
     opacity: 1;
@@ -120,10 +140,849 @@ dialog::backdrop {
   animation: hero-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.hero-anim-fade {
+  opacity: 0;
+  animation: hero-fade-in 0.9s ease forwards;
+}
+
+.hero-anim-slide {
+  opacity: 0;
+  animation: hero-slide-up 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-anim-fade-up {
+  opacity: 0;
+  animation: hero-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Subtle hero background motion */
+@keyframes hero-bg-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.hero-bg-zoom {
+  transform: scale(1);
+  animation: hero-bg-zoom 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-fade-up {
+  .hero-fade-up,
+  .hero-anim-fade,
+  .hero-anim-slide,
+  .hero-anim-fade-up {
     opacity: 1;
     animation: none;
     transform: none;
+  }
+
+  .hero-bg-zoom {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Thermafield-style feature cards (icon-box7 inspired) */
+.ace-feature-card {
+  border: 1px solid rgba(30, 32, 35, 0.12);
+  background: #fff;
+  padding: 45px 30px;
+  height: 100%;
+  box-shadow: 0 8px 24px rgba(17, 19, 21, 0.06);
+  transition: all 0.3s linear;
+}
+
+.ace-feature-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-brand-600);
+  transition: all 0.3s linear;
+}
+
+.ace-feature-card__icon svg {
+  width: 64px;
+  height: 64px;
+  stroke-width: 1.5;
+}
+
+.ace-feature-card__title {
+  color: var(--color-charcoal-900);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5556;
+  letter-spacing: 0;
+  margin-top: 26px;
+  transition: color 0.3s linear;
+}
+
+.ace-feature-card__desc {
+  color: #555;
+  font-size: 16px;
+  line-height: 1.7;
+  margin-top: 10px;
+  transition: color 0.3s linear;
+}
+
+.ace-feature-card:hover {
+  background: var(--color-brand-600);
+  border-color: transparent;
+}
+
+.ace-feature-card:hover .ace-feature-card__icon {
+  color: #fff;
+}
+
+.ace-feature-card:hover .ace-feature-card__title,
+.ace-feature-card:hover .ace-feature-card__desc {
+  color: #fff;
+}
+
+/* About page - ThermaField icon-box7 inspired cards (before Who We Are) */
+.ace-about-cards-section {
+  background: #fff4ed;
+  padding: 72px 0 56px;
+}
+
+.ace-ib7 {
+  height: 100%;
+}
+
+.ace-ib7__inner {
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid rgba(30, 32, 35, 0.12);
+  padding: 45px 30px;
+  transition: all 0.3s linear;
+}
+
+.ace-ib7__icon {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  color: var(--color-brand-600);
+  transition: all 0.3s linear;
+}
+
+.ace-ib7__icon svg {
+  width: 62px;
+  height: 62px;
+  display: block;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  transition: all 0.3s linear;
+}
+
+.ace-ib7__title {
+  margin-top: 26px;
+  margin-bottom: 0;
+  color: #1e2023;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5556;
+  letter-spacing: 0;
+  transition: all 0.3s linear;
+}
+
+.ace-ib7__desc {
+  margin-top: 10px;
+  margin-bottom: 0;
+  color: #555555;
+  font-size: 16px;
+  line-height: 1.75;
+  transition: all 0.3s linear;
+}
+
+.ace-ib7:hover .ace-ib7__inner,
+.ace-ib7:focus-within .ace-ib7__inner {
+  background: var(--color-brand-600);
+  border-color: transparent;
+}
+
+.ace-ib7:hover .ace-ib7__icon,
+.ace-ib7:focus-within .ace-ib7__icon {
+  color: #ffffff;
+}
+
+.ace-ib7:hover .ace-ib7__title,
+.ace-ib7:hover .ace-ib7__desc,
+.ace-ib7:focus-within .ace-ib7__title,
+.ace-ib7:focus-within .ace-ib7__desc {
+  color: #ffffff;
+}
+
+/* ThermaField-style entrance for About cards (smooth fade-up, staggered) */
+@keyframes ace-fadeInUp-exact {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ace-about-highlight.reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 48px, 0);
+  will-change: opacity, transform;
+}
+
+.ace-about-highlight.reveal-up.is-visible {
+  animation: ace-fadeInUp-exact 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@media (min-width: 1024px) {
+  .ace-about-cards-section {
+    padding: 128px 0 64px;
+  }
+
+  .ace-ib7__inner {
+    min-height: 308px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ace-about-cards-section {
+    padding: 56px 0 44px;
+  }
+
+  .ace-ib7__inner {
+    padding: 36px 24px;
+  }
+}
+
+/* Icon pulse on card hover (Thermafield ani1) */
+@keyframes ace-icon-scale {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.ace-feature-card:hover .ace-feature-card__icon {
+  animation: ace-icon-scale 0.7s linear infinite;
+}
+
+/* Scroll reveal from right (Thermafield fadeInRight-style) */
+@keyframes ace-fade-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(40px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.reveal-right {
+  opacity: 0;
+  transform: translate3d(40px, 0, 0);
+}
+
+.reveal-right.is-visible {
+  animation: ace-fade-in-right 0.8s ease both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Scroll reveal fade-up */
+@keyframes ace-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+}
+
+.reveal-up.is-visible {
+  animation: ace-fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+.ace-about-highlight.reveal-up:not(.is-visible) {
+  opacity: 0.2;
+  filter: blur(0.6px);
+}
+
+/* About section (Thermafield-inspired) */
+.ace-about-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-brand-600);
+}
+
+.ace-about-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 34px;
+  height: 2px;
+  background: var(--color-brand-600);
+  flex-shrink: 0;
+}
+
+.ace-about-title {
+  display: grid;
+  margin-top: 20px;
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--color-charcoal-950);
+}
+
+.ace-about-title__measure,
+.ace-about-title__typed {
+  grid-area: 1 / 1;
+}
+
+.ace-about-title__measure {
+  visibility: hidden;
+}
+
+.ace-about-text {
+  margin-top: 24px;
+  max-width: 680px;
+  font-size: 17px;
+  line-height: 1.9;
+  color: #555e6a;
+}
+
+.ace-about-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+
+.ace-about-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2a3038;
+  line-height: 1.5;
+}
+
+.ace-about-image-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.ace-about-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s ease;
+}
+
+.ace-about-image-wrap:hover img {
+  transform: scale(1.03);
+}
+
+@media (min-width: 64rem) {
+  .ace-about-title {
+    margin-top: 12px;
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    line-height: 1.08;
+  }
+
+  .ace-about-text {
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .ace-about-list {
+    gap: 12px;
+  }
+
+  .ace-about-list li {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}
+
+/* Services section (Thermafield product-range inspired, no images) */
+.ace-services-section {
+  background: #f7f8fa;
+  border-top: 1px solid var(--color-charcoal-200);
+  border-bottom: 1px solid var(--color-charcoal-200);
+}
+
+.ace-service-card {
+  height: 100%;
+}
+
+.ace-service-card__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 34px 30px 30px;
+  background: #ffffff;
+  border: 1px solid rgba(30, 32, 35, 0.12);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease, background-color 0.35s ease;
+  overflow: hidden;
+}
+
+.ace-service-card__inner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--color-brand-600);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+.ace-service-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.ace-service-card__icon {
+  width: 68px;
+  height: 68px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff7f1;
+  border: 1px solid rgba(234, 88, 12, 0.14);
+  color: var(--color-brand-600);
+  transition: background-color 0.35s ease, color 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
+}
+
+.ace-service-card__icon svg {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.8;
+}
+
+.ace-service-card__num {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #b7bec7;
+  padding-top: 4px;
+  transition: color 0.35s ease;
+}
+
+.ace-service-card__title {
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-charcoal-950);
+  margin: 0;
+}
+
+.ace-service-card__title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.ace-service-card__title a:hover {
+  color: var(--color-brand-600);
+}
+
+.ace-service-card__desc {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: #5c6570;
+  flex: 1;
+}
+
+.ace-service-card__footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(30, 32, 35, 0.1);
+}
+
+.ace-service-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-charcoal-900);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.ace-service-card__link-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(30, 32, 35, 0.18);
+  color: var(--color-brand-600);
+  transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+}
+
+.ace-service-card__link-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ace-service-card__inner:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(17, 19, 21, 0.08);
+  border-color: rgba(234, 88, 12, 0.22);
+}
+
+.ace-service-card__inner:hover::before {
+  transform: scaleX(1);
+}
+
+.ace-service-card__inner:hover .ace-service-card__icon {
+  background: var(--color-brand-600);
+  border-color: var(--color-brand-600);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.ace-service-card__inner:hover .ace-service-card__num {
+  color: var(--color-brand-600);
+}
+
+.ace-service-card__inner:hover .ace-service-card__link {
+  color: var(--color-brand-600);
+}
+
+.ace-service-card__inner:hover .ace-service-card__link-icon {
+  transform: translateX(6px);
+  border-color: var(--color-brand-600);
+  background: var(--color-brand-600);
+  color: #ffffff;
+}
+
+.ace-service-card__link:focus-visible {
+  outline: 3px solid var(--color-brand-600);
+  outline-offset: 4px;
+}
+
+@media (max-width: 639px) {
+  .ace-service-card__inner {
+    padding: 28px 22px 24px;
+  }
+  .ace-service-card__title {
+    font-size: 22px;
+  }
+}
+
+.ace-product-range {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.9), transparent 58%),
+    #fff4ed;
+}
+
+.ace-product-range::before,
+.ace-product-range__pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ace-product-range::before {
+  z-index: -1;
+  content: "";
+  width: 36rem;
+  height: 36rem;
+  inset: -18rem auto auto 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(249 115 22 / 0.12), transparent 68%);
+  transform: translateX(-50%);
+  animation: ace-product-glow 12s ease-in-out infinite alternate;
+}
+
+.ace-product-range__pattern {
+  z-index: -1;
+  opacity: 0.22;
+  background-image:
+    linear-gradient(rgb(234 88 12 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(234 88 12 / 0.04) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+
+.ace-product-range__header {
+  text-align: center;
+}
+
+.ace-product-range__eyebrow {
+  color: var(--color-brand-600);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ace-product-range__title {
+  margin: 14px auto 0;
+  max-width: 1100px;
+  color: var(--color-charcoal-950);
+  font-size: clamp(1.7rem, 3.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+@media (min-width: 48rem) {
+  .ace-product-range__title {
+    white-space: nowrap;
+  }
+}
+
+.ace-product-range__title span {
+  color: var(--color-brand-600);
+}
+
+.ace-product-range__subtitle {
+  margin: 18px auto 0;
+  max-width: 680px;
+  color: #5c6570;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.ace-product-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border: 1px solid rgb(30 32 35 / 0.11);
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(17 19 21 / 0.045);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.ace-product-card:hover {
+  transform: translateY(-7px);
+  border-color: rgb(234 88 12 / 0.35);
+  box-shadow: 0 20px 46px rgb(17 19 21 / 0.12);
+}
+
+.ace-product-card__image {
+  position: relative;
+  margin: 12px 12px 0;
+  background: var(--color-charcoal-100);
+}
+
+.ace-product-card__image > img,
+.ace-product-card__image > div[role="img"] {
+  display: block;
+  width: 100%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ace-product-card:hover .ace-product-card__image > img {
+  transform: scale(1.045);
+}
+
+.ace-product-card__icon {
+  position: absolute;
+  z-index: 1;
+  bottom: -34px;
+  left: 50%;
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  border: 5px solid #fff;
+  background: var(--color-brand-600);
+  color: #fff;
+  transform: translateX(-50%);
+  transition: transform 0.35s ease, background-color 0.35s ease;
+}
+
+.ace-product-card__icon svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.6;
+}
+
+.ace-product-card:hover .ace-product-card__icon {
+  background: var(--color-charcoal-950);
+  transform: translateX(-50%) rotate(-7deg);
+}
+
+.ace-product-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 25px 27px;
+  text-align: center;
+}
+
+.ace-product-card__title {
+  margin-top: 16px;
+  color: var(--color-charcoal-950);
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+
+.ace-product-card__description {
+  flex: 1;
+  margin-top: 14px;
+  color: #5d6269;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.ace-product-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 25px;
+  color: var(--color-brand-600);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.ace-product-card__link svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.25s ease;
+}
+
+.ace-product-card__link:hover svg {
+  transform: translateX(5px);
+}
+
+.ace-product-card__link:focus-visible {
+  outline: 3px solid var(--color-brand-600);
+  outline-offset: 5px;
+}
+
+@keyframes ace-product-glow {
+  from {
+    transform: translateX(-50%) translateY(-10px) scale(0.92);
+  }
+  to {
+    transform: translateX(-50%) translateY(28px) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-right {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal-right.is-visible,
+  .reveal-up.is-visible,
+  .ace-about-highlight.reveal-up.is-visible {
+    animation: none;
+  }
+  .reveal-up,
+  .ace-about-highlight.reveal-up {
+    opacity: 1;
+    transform: none;
+  }
+  .ace-about-highlight.reveal-up:not(.is-visible) {
+    opacity: 1;
+    filter: none;
+  }
+  .ace-feature-card:hover .ace-feature-card__icon {
+    animation: none;
+  }
+  .ace-ib7__inner,
+  .ace-ib7__icon,
+  .ace-ib7__icon svg,
+  .ace-ib7__title,
+  .ace-ib7__desc {
+    transition: none !important;
+  }
+  .ace-ib7:hover .ace-ib7__inner,
+  .ace-ib7:focus-within .ace-ib7__inner,
+  .ace-ib7:hover .ace-ib7__icon,
+  .ace-ib7:focus-within .ace-ib7__icon,
+  .ace-ib7:hover .ace-ib7__icon svg,
+  .ace-ib7:focus-within .ace-ib7__icon svg {
+    transform: none !important;
+  }
+  .ace-about-image-wrap img {
+    transition: none;
+  }
+  .ace-service-card__inner,
+  .ace-service-card__inner::before,
+  .ace-service-card__icon,
+  .ace-service-card__link-icon,
+  .ace-service-card__link,
+  .ace-service-card__num {
+    transition: none;
+  }
+  .ace-service-card__inner:hover {
+    transform: none;
+  }
+  .ace-service-card__inner:hover .ace-service-card__icon,
+  .ace-service-card__inner:hover .ace-service-card__link-icon {
+    transform: none;
+  }
+  .ace-product-range::before {
+    animation: none;
+  }
+  .ace-product-card,
+  .ace-product-card__image > img,
+  .ace-product-card__icon,
+  .ace-product-card__link svg {
+    transition: none;
+  }
+  .ace-product-card:hover {
+    transform: none;
+  }
+  .ace-product-card:hover .ace-product-card__image > img {
+    transform: none;
+  }
+  .ace-product-card:hover .ace-product-card__icon {
+    transform: translateX(-50%);
   }
 }
