@@ -19,7 +19,7 @@ export function PageHero({
       className={`relative overflow-hidden border-b ${
         hasBg
           ? 'border-charcoal-900 bg-charcoal-950 text-white'
-          : 'border-charcoal-200 bg-white'
+          : 'border-charcoal-200 bg-brand-25'
       }`}
     >
       {hasBg ? (

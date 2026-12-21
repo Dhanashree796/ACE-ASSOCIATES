@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
+import multer from 'multer';
 import {
   getCompanyProfilePublic,
   getCompanyProfileAdmin,
@@ -14,6 +15,7 @@ import { createUploader } from '../../middleware/upload.js';
 
 const router = Router();
 const pdfUpload = createUploader('company-profile');
+const profileFormParser = multer();
 
 // Public: Get company profile (public info only)
 router.get('/', getCompanyProfilePublic);
@@ -77,6 +79,7 @@ router.patch(
   csrfOriginCheck,
   authenticate,
   authorize('admin'),
+  profileFormParser.none(),
   updateProfileValidation,
   validateRequest,
   updateCompanyProfileAdmin

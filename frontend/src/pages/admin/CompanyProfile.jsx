@@ -34,7 +34,7 @@ export function CompanyProfile() {
     setError(null);
     try {
       const response = await fetchCompanyProfile();
-      setProfile(response.data || null);
+      setProfile(response.data?.profile || null);
     } catch (err) {
       setError(err.message || 'Failed to load company profile');
       setProfile(null);

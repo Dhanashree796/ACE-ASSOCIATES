@@ -114,7 +114,7 @@ export const toggleClient = (id, isActive) =>
 // Module: Company Profile
 export const fetchCompanyProfile = () => adminGet('/company-profile');
 export const updateCompanyProfile = (body) =>
-  adminPatch('/company-profile', body);
+  adminPatch('/company-profile/admin', body);
 export const uploadCompanyProfilePdf = (body) =>
   adminPost('/company-profile/admin/pdf', body);
 export const downloadCompanyProfilePdf = () =>
