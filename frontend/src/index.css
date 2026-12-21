@@ -548,7 +548,7 @@ dialog::backdrop {
 
 /* Services section (Thermafield product-range inspired, no images) */
 .ace-services-section {
-  background: #f7f8fa;
+  background: #fff4ed;
   border-top: 1px solid var(--color-charcoal-200);
   border-bottom: 1px solid var(--color-charcoal-200);
 }
@@ -1524,6 +1524,240 @@ dialog::backdrop {
   }
   .ace-product-card:hover .ace-product-card__icon {
     transform: translateX(-50%);
+  }
+}
+
+/* Client cards (shared by Home marquee and Clients page) */
+.ace-client-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-height: 118px;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid var(--color-charcoal-200);
+  border-bottom: 4px solid #ea580c;
+  box-sizing: border-box;
+}
+
+.ace-client-card__name {
+  margin: 0;
+  color: var(--color-charcoal-950);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ace-client-card__location {
+  margin: 6px 0 0;
+  color: var(--color-charcoal-500);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Home page: CSS-only infinite client marquee (two rows, opposite directions) */
+.ace-clients-section {
+  background: #f7f7f8;
+}
+
+.ace-clients-marquee {
+  width: 100%;
+  overflow: hidden;
+}
+
+.ace-clients-marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.ace-clients-marquee__group {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 16px;
+  padding-right: 16px;
+}
+
+.ace-clients-marquee .ace-client-card {
+  flex: 0 0 auto;
+  width: 280px;
+}
+
+.ace-clients-marquee__track--left {
+  animation: ace-clients-marquee-left 80s linear infinite;
+}
+
+.ace-clients-marquee__track--right {
+  animation: ace-clients-marquee-right 80s linear infinite;
+}
+
+.ace-clients-marquee:hover .ace-clients-marquee__track,
+.ace-clients-marquee:focus-within .ace-clients-marquee__track {
+  animation-play-state: paused;
+}
+
+@keyframes ace-clients-marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes ace-clients-marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .ace-clients-marquee__group {
+    gap: 12px;
+    padding-right: 12px;
+  }
+
+  .ace-clients-marquee .ace-client-card {
+    width: 240px;
+  }
+
+  .ace-client-card {
+    min-height: 110px;
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ace-clients-marquee {
+    overflow-x: auto;
+  }
+
+  .ace-clients-marquee__track {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .ace-clients-marquee__group[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* Clients page: scroll-reveal and interactive client cards */
+.clients-grid .ace-client-reveal {
+  height: 100%;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 500ms ease-out, transform 500ms ease-out;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.clients-grid .ace-client-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.clients-grid .ace-client-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-right: 46px;
+  border-bottom-color: #c2410c;
+  transition: transform 350ms ease, box-shadow 350ms ease,
+    border-color 350ms ease;
+}
+
+.clients-grid .ace-client-card__serial {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  color: var(--color-brand-600);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  transition: color 350ms ease;
+}
+
+.clients-grid .ace-client-card__name,
+.clients-grid .ace-client-card__location {
+  transition: color 350ms ease;
+}
+
+.clients-grid .ace-client-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #c2410c;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 350ms ease;
+}
+
+.clients-grid .ace-client-card:hover,
+.clients-grid .ace-client-card:focus-visible {
+  transform: translateY(-6px);
+  border-color: #c2410c;
+  box-shadow: 0 14px 32px rgb(17 19 21 / 0.16);
+}
+
+.clients-grid .ace-client-card:hover::before,
+.clients-grid .ace-client-card:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.clients-grid .ace-client-card:hover .ace-client-card__name,
+.clients-grid .ace-client-card:hover .ace-client-card__location,
+.clients-grid .ace-client-card:hover .ace-client-card__serial,
+.clients-grid .ace-client-card:focus-visible .ace-client-card__name,
+.clients-grid .ace-client-card:focus-visible .ace-client-card__location,
+.clients-grid .ace-client-card:focus-visible .ace-client-card__serial {
+  color: #ffffff;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .clients-grid .ace-client-reveal {
+    transition-delay: var(--reveal-delay-sm, 0ms);
+  }
+}
+
+@media (max-width: 639px) {
+  .clients-grid .ace-client-reveal {
+    transition-delay: 0ms;
+  }
+
+  .clients-grid .ace-client-card {
+    padding-right: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clients-grid .ace-client-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    transition-delay: 0ms;
+  }
+
+  .clients-grid .ace-client-card {
+    transition: background-color 350ms ease, border-color 350ms ease,
+      color 350ms ease;
+  }
+
+  .clients-grid .ace-client-card::before {
+    display: none;
+  }
+
+  .clients-grid .ace-client-card:hover,
+  .clients-grid .ace-client-card:focus-visible {
+    transform: none;
+    box-shadow: none;
+    background-color: #c2410c;
+    border-color: #c2410c;
   }
 }
 

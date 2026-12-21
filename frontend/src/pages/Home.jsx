@@ -24,9 +24,9 @@ import {
   IndustrialImage,
   SectionHeading,
 } from '../components/common';
+import { CLIENTS } from '../data/clients';
 import { COMPANY_INFO } from '../data/companyInfo';
 import {
-  CLIENTS_LIST,
   GALLERY_ITEMS,
   SAMPLE_PRODUCTS,
   SERVICES_DATA,
@@ -78,9 +78,36 @@ const PRODUCT_ICONS = {
 
 const ABOUT_HEADING = 'Engineering Reliability For Manufacturing & Machining.';
 
+function ClientCard({ client }) {
+  return (
+    <div className="ace-client-card">
+      <p className="ace-client-card__name">{client.name}</p>
+      <p className="ace-client-card__location">{client.location}</p>
+    </div>
+  );
+}
+
+function ClientMarqueeRow({ clients, direction }) {
+  return (
+    <div className="ace-clients-marquee">
+      <div className={`ace-clients-marquee__track ace-clients-marquee__track--${direction}`}>
+        <div className="ace-clients-marquee__group">
+          {clients.map((client) => (
+            <ClientCard key={client.id} client={client} />
+          ))}
+        </div>
+        <div className="ace-clients-marquee__group" aria-hidden="true">
+          {clients.map((client) => (
+            <ClientCard key={client.id} client={client} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Home() {
   const [aboutHeadingText, setAboutHeadingText] = useState('');
-  const featuredClients = CLIENTS_LIST.slice(0, 8);
   const previewProducts = SAMPLE_PRODUCTS.slice(0, 3);
   const previewGallery = GALLERY_ITEMS.slice(0, 4);
 
@@ -512,33 +539,35 @@ export function Home() {
         </Container>
       </section>
 
-      {/* Featured Clients */}
-      <section className="py-16 sm:py-20 bg-white">
+      {/* Valued Industrial Customers */}
+      <section className="ace-clients-section py-16 sm:py-20">
         <Container>
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <SectionHeading
-              eyebrow="Our Clientele"
-              title="Valued Industrial Customers"
-              subtitle={`Supporting ${CLIENTS_LIST.length} manufacturing, foundry, and engineering organizations listed in our company profile.`}
-            />
-            <Button to="/clients" variant="outline" className="shrink-0">
-              View All {CLIENTS_LIST.length} Clients
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand-600">
+              <span
+                className="inline-block h-1.5 w-4 rounded-full bg-brand-600"
+                aria-hidden="true"
+              />
+              Our Clientele
+            </p>
+            <h2 className="text-2xl font-bold tracking-tight text-charcoal-950 sm:text-3xl">
+              Valued Industrial Customers
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-charcoal-600">
+              Supporting {CLIENTS.length} manufacturing, foundry and engineering organizations
+            </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredClients.map((client) => (
-              <div
-                key={client.id}
-                className="flex flex-col justify-center rounded-lg border border-charcoal-200 bg-charcoal-50 px-5 py-4 transition-colors hover:border-brand-400 hover:bg-brand-50/40"
-              >
-                <p className="text-sm font-semibold text-charcoal-900">
-                  {client.name}
-                </p>
-                <p className="mt-1 text-xs text-charcoal-600">{client.city}</p>
-              </div>
-            ))}
+          <div className="mt-10 space-y-4">
+            <ClientMarqueeRow clients={CLIENTS.slice(0, 10)} direction="left" />
+            <ClientMarqueeRow clients={CLIENTS.slice(10, 20)} direction="right" />
+          </div>
+
+          <div className="mt-8 flex justify-center">
+            <Button to="/clients" variant="outline">
+              View all {CLIENTS.length} clients
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
           </div>
         </Container>
       </section>

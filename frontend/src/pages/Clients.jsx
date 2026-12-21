@@ -1,164 +1,130 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Building2, MapPin } from 'lucide-react';
-import {
-  Badge,
-  Card,
-  Container,
-  CtaBanner,
-  IndustrialImage,
-  LoadingState,
-  PageHero,
-  SectionHeading,
-} from '../components/common';
-import api from '../services/api';
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { Container, CtaBanner } from '../components/common';
+import { CLIENTS } from '../data/clients';
 
-export function Clients() {
-  const [clients, setClients] = useState([]);
-  const [industries, setIndustries] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [clientsResponse, industriesResponse] = await Promise.all([
-        api.get('/clients'),
-        api.get('/clients/industries'),
-      ]);
-      setClients(clientsResponse.data?.data?.data || []);
-      setIndustries(industriesResponse.data.industries || []);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load clients');
-      setClients([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+// Adds `is-visible` once per card when it scrolls into view.
+function useRevealOnce(cardCount) {
+  const cardRefs = useRef([]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    const cards = cardRefs.current.filter(Boolean);
+    if (cards.length === 0) return;
 
-  if (loading) {
-    return (
-      <>
-        <PageHero
-          eyebrow="List of Our Valued Customers"
-          title="Valued Industrial Clients"
-          subtitle="Organizations listed in the ACE ASSOCIATES company profile across Kolhapur and surrounding industrial estates."
-          breadcrumbLabel="Clients"
-        />
-        <section className="py-16 sm:py-20 bg-charcoal-50">
-          <Container>
-            <div className="flex min-h-[300px] items-center justify-center">
-              <LoadingState label="Loading clients..." />
-            </div>
-          </Container>
-        </section>
-      </>
-    );
-  }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      cards.forEach((card) => card.classList.add('is-visible'));
+      return;
+    }
 
-  if (error) {
-    return (
-      <>
-        <PageHero
-          eyebrow="List of Our Valued Customers"
-          title="Valued Industrial Clients"
-          subtitle="Organizations listed in the ACE ASSOCIATES company profile across Kolhapur and surrounding industrial estates."
-          breadcrumbLabel="Clients"
-        />
-        <section className="py-16 sm:py-20 bg-charcoal-50">
-          <Container>
-            <Card padding="lg" className="mt-10 text-center border-red-200 bg-red-50 text-red-900">
-              <p className="text-sm">{error}</p>
-            </Card>
-          </Container>
-        </section>
-      </>
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
     );
-  }
+
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [cardCount]);
+
+  return cardRefs;
+}
+
+const SHIROLI_COUNT = CLIENTS.filter((client) =>
+  client.location.includes('Shiroli, MIDC'),
+).length;
+const GOKULSHIRGAON_COUNT = CLIENTS.filter((client) =>
+  client.location.includes('Gokulshirgaon'),
+).length;
+
+const HERO_STATS = [
+  { label: 'Total clients', value: CLIENTS.length },
+  { label: 'Shiroli MIDC', value: SHIROLI_COUNT },
+  { label: 'Gokulshirgaon', value: GOKULSHIRGAON_COUNT },
+  {
+    label: 'Other Kolhapur locations',
+    value: CLIENTS.length - SHIROLI_COUNT - GOKULSHIRGAON_COUNT,
+  },
+];
+
+export function Clients() {
+  const cardRefs = useRevealOnce(CLIENTS.length);
 
   return (
     <>
-      <PageHero
-        eyebrow="List of Our Valued Customers"
-        title="Valued Industrial Clients"
-        subtitle="Organizations listed in the ACE ASSOCIATES company profile across Kolhapur and surrounding industrial estates."
-        breadcrumbLabel="Clients"
-      />
+      {/* Hero */}
+      <section className="bg-black pb-16 pt-7 text-white">
+        <Container className="text-center">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-3 flex items-center justify-center gap-2 text-sm font-medium text-white/75"
+          >
+            <Link to="/" className="transition-colors hover:text-white">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-white" aria-current="page">
+              Clients
+            </span>
+          </nav>
 
-      <section className="py-16 sm:py-20 bg-charcoal-50">
-        <Container>
-          {error && (
-            <Card padding="md" className="mt-8 border-red-200 bg-red-50 text-red-900">
-              <p className="text-sm">{error}</p>
-            </Card>
-          )}
+          <h1 className="text-[32px] font-extrabold tracking-tight text-white sm:text-[44px]">
+            Industries that work with us
+          </h1>
 
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading
-              eyebrow="Client Directory"
-              title="Organizations We Serve"
-              subtitle={`All ${clients.length} valued customers listed in our company profile.`}
-            />
-            <Badge variant="charcoal">{clients.length} Customers</Badge>
-          </div>
+          <p className="mx-auto mt-[10px] max-w-[640px] text-base leading-[1.5] text-white/85">
+            Organizations listed in the ACE ASSOCIATES company profile across
+            Kolhapur and surrounding industrial estates.
+          </p>
+        </Container>
+      </section>
 
-          {clients.length === 0 ? (
-            <Card padding="lg" className="mt-10 text-center">
-              <Building2
-                className="mx-auto h-10 w-10 text-charcoal-400"
-                aria-hidden="true"
-              />
-              <h2 className="mt-3 text-lg font-bold text-charcoal-950">
-                No clients available yet
-              </h2>
-              <p className="mt-1 text-sm text-charcoal-600">
-                Please check back soon for our client directory.
+      <div className="relative z-10 mx-auto -mt-10 w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 divide-x divide-y divide-charcoal-200 overflow-hidden rounded-xl bg-white text-charcoal-950 shadow-[0_18px_45px_-12px_rgba(17,19,21,0.3)] sm:grid-cols-4 sm:divide-y-0">
+          {HERO_STATS.map((stat) => (
+            <div key={stat.label} className="p-4 text-center">
+              <p className="text-[28px] font-extrabold leading-none text-[#c2410c]">
+                {stat.value}
               </p>
-            </Card>
-          ) : (
-            <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {clients.map((client, index) => (
-                <Card
-                  key={client._id}
-                  hoverable
-                  className="flex items-start gap-3.5 bg-white"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-                    {client.logo ? (
-                      <img
-                        src={client.logo.url}
-                        alt={client.companyName}
-                        className="h-full w-full object-contain"
-                      />
-                    ) : (
-                      <Building2 className="h-5 w-5" aria-hidden="true" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-charcoal-400">
-                      Sr. No. {String(index + 1).padStart(2, '0')}
-                    </p>
-                    <h2 className="mt-0.5 text-sm font-bold leading-snug text-charcoal-950">
-                      {client.companyName}
-                    </h2>
-                    {client.industry && (
-                      <p className="mt-1.5 flex items-center gap-1 text-xs text-charcoal-600">
-                        <MapPin
-                          className="h-3.5 w-3.5 shrink-0 text-brand-600"
-                          aria-hidden="true"
-                        />
-                        <span>{client.industry}</span>
-                      </p>
-                    )}
-                  </div>
-                </Card>
-              ))}
+              <p className="mt-2 text-[13px] font-semibold uppercase leading-snug tracking-[0.1em] text-charcoal-500">
+                {stat.label}
+              </p>
             </div>
-          )}
+          ))}
+        </div>
+      </div>
+
+      {/* Client grid */}
+      <section className="bg-charcoal-50 pb-16 pt-8 sm:pb-20">
+        <Container>
+          <h2 className="visually-hidden">Organizations We Serve</h2>
+          <div className="clients-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CLIENTS.map((client, index) => (
+              <div
+                key={client.id}
+                ref={(element) => {
+                  cardRefs.current[index] = element;
+                }}
+                className="ace-client-reveal"
+                style={{
+                  '--reveal-delay': `${(index % 4) * 80}ms`,
+                  '--reveal-delay-sm': `${(index % 2) * 80}ms`,
+                }}
+              >
+                <div className="ace-client-card" tabIndex={0}>
+                  <span className="ace-client-card__serial">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <p className="ace-client-card__name">{client.name}</p>
+                  <p className="ace-client-card__location">{client.location}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </Container>
       </section>
 
