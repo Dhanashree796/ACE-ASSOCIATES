@@ -6,6 +6,7 @@ import {
   listContactMessages,
   getContactMessage,
   markContactMessageRead,
+  changeContactMessageStatus,
   addContactInternalNote,
   removeContactMessage,
 } from '../../controllers/contactController.js';
@@ -97,6 +98,20 @@ router.patch(
   authenticate,
   authorize('admin'),
   markContactMessageRead
+);
+
+// Admin: Update contact message read status
+const updateStatusValidation = [
+  body('isRead').isBoolean().withMessage('isRead must be a boolean'),
+];
+
+router.patch(
+  '/:id/status',
+  authenticate,
+  authorize('admin'),
+  updateStatusValidation,
+  validateRequest,
+  changeContactMessageStatus
 );
 
 // Admin: Add internal note

@@ -10,6 +10,8 @@ export function DataTable({
   emptyTitle = 'No records found',
   emptySubtitle = '',
   onRowAction,
+  rowActionLabels = {},
+  rowActionIcons = {},
   page = 1,
   pageSize = 10,
   total = 0,
@@ -17,6 +19,9 @@ export function DataTable({
   searchValue = '',
   className = '',
 }) {
+  const ViewIcon = rowActionIcons.view || Plus;
+  const EditIcon = rowActionIcons.edit || Edit2;
+  const DeleteIcon = rowActionIcons.delete || Trash2;
   if (loading) {
     return (
       <div className="flex min-h-[300px] items-center justify-center">
@@ -71,9 +76,10 @@ export function DataTable({
                             type="button"
                             onClick={() => onRowAction.view(row)}
                             className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md text-charcoal-400 hover:text-brand-600 hover:bg-brand-50/20 cursor-pointer"
-                            aria-label={`View ${row.id}`}
+                            aria-label={rowActionLabels.view || `View ${row.id}`}
+                            title={rowActionLabels.view || 'View'}
                           >
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <ViewIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         )}
                         {onRowAction.edit && (
@@ -81,9 +87,10 @@ export function DataTable({
                             type="button"
                             onClick={() => onRowAction.edit(row)}
                             className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md text-charcoal-400 hover:text-brand-600 hover:bg-brand-50/20 cursor-pointer"
-                            aria-label={`Edit ${row.id}`}
+                            aria-label={rowActionLabels.edit || `Edit ${row.id}`}
+                            title={rowActionLabels.edit || 'Edit'}
                           >
-                            <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <EditIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         )}
                         {onRowAction.delete && (
@@ -91,9 +98,10 @@ export function DataTable({
                             type="button"
                             onClick={() => onRowAction.delete(row)}
                             className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md text-charcoal-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
-                            aria-label={`Delete ${row.id}`}
+                            aria-label={rowActionLabels.delete || `Delete ${row.id}`}
+                            title={rowActionLabels.delete || 'Delete'}
                           >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <DeleteIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         )}
                       </div>

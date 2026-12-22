@@ -6,6 +6,7 @@ const VARIANT_CLASSES = {
   warning: 'bg-amber-50 text-amber-700 border-amber-200',
   danger: 'bg-red-50 text-red-700 border-red-200',
   navy: 'bg-navy-50 text-navy-700 border-navy-200',
+  purple: 'bg-purple-50 text-purple-700 border-purple-200',
 };
 
 export function Badge({

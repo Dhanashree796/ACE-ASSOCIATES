@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Plus, X } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -7,33 +7,68 @@ import {
   Container,
   Modal,
   PageHero,
-  SectionHeading,
 } from '../../components/common';
-import { DataTable, EmptyState, PageHeader, ConfirmDialog } from '../../components/admin';
+import { DataTable, PageHeader, ConfirmDialog } from '../../components/admin';
 import {
   fetchContactMessages,
-  getContactMessage,
   createContactMessage,
   deleteContactMessage,
   markContactRead,
-  addContactNote,
+  updateContactStatus,
 } from '../../services/adminApi';
 
-const COLUMNS = [
-  { key: 'name', label: 'Name' },
-  { key: 'email', label: 'Email' },
-  { key: 'subject', label: 'Subject' },
-  {
-    key: 'isRead',
-    label: 'Read',
-    render: (row) => (
-      <Badge variant={row.isRead ? 'success' : 'neutral'}>
-        {row.isRead ? 'Read' : 'Unread'}
-      </Badge>
-    ),
-  },
-  { key: 'createdAt', label: 'Received' },
+const STATUS_OPTIONS = [
+  { value: 'unread', label: 'Unread' },
+  { value: 'read', label: 'Read' },
 ];
+
+const formatDateTime = (value) => {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  const datePart = date.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+  const timePart = date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+  return `${datePart}, ${timePart}`;
+};
+
+function Toast({ toast, onClose }) {
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(onClose, 3000);
+    return () => window.clearTimeout(timer);
+  }, [toast, onClose]);
+
+  if (!toast) return null;
+
+  const styles =
+    toast.type === 'error'
+      ? 'border-red-200 bg-red-50 text-red-800'
+      : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+
+  return (
+    <div className="fixed right-4 top-4 z-[70]" aria-live="polite" aria-atomic="true">
+      <div className={`flex items-start gap-3 rounded-lg border px-4 py-3 shadow-lg ${styles}`}>
+        <p className="text-sm font-medium">{toast.message}</p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded p-0.5 opacity-70 hover:opacity-100"
+          aria-label="Dismiss notification"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const INITIAL_FORM = {
   name: '',
@@ -49,18 +84,30 @@ export function ContactMessages() {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
   const [total, setTotal] = useState(0);
-  const [deleteId, setDeleteId] = useState(null);
+
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
-  const [noteId, setNoteId] = useState(null);
-  const [noteText, setNoteText] = useState('');
-  const [noteLoading, setNoteLoading] = useState(false);
+
+  const [viewItem, setViewItem] = useState(null);
+  const viewTriggerRef = useRef(null);
+  const viewDialogRef = useRef(null);
+
+  const [editItem, setEditItem] = useState(null);
+  const [editStatus, setEditStatus] = useState('unread');
+  const [editError, setEditError] = useState(null);
+  const [editLoading, setEditLoading] = useState(false);
 
   const [formMode, setFormMode] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
   const [formError, setFormError] = useState(null);
   const [formData, setFormData] = useState(INITIAL_FORM);
+
+  const [toast, setToast] = useState(null);
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type });
+  }, []);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -86,41 +133,121 @@ export function ContactMessages() {
     fetchData();
   }, [fetchData]);
 
+  const closeView = useCallback(() => {
+    setViewItem(null);
+    const trigger = viewTriggerRef.current;
+    if (trigger && typeof trigger.focus === 'function') {
+      window.requestAnimationFrame(() => trigger.focus());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!viewItem) return undefined;
+
+    const dialog = viewDialogRef.current;
+    const focusableSelector =
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    const focusables = dialog
+      ? Array.from(dialog.querySelectorAll(focusableSelector)).filter(
+          (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true'
+        )
+      : [];
+    (focusables[0] || dialog)?.focus?.();
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeView();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+      const items = Array.from(dialog.querySelectorAll(focusableSelector)).filter(
+        (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true'
+      );
+      if (items.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [viewItem, closeView]);
+
   const handleDelete = async (id) => {
     setDeleteLoading(true);
     try {
       await deleteContactMessage(id);
-      setDeleteId(null);
-      fetchData();
+      setDeleteTarget(null);
+      setData((prev) => prev.filter((item) => item._id !== id));
+      setTotal((prev) => Math.max(0, prev - 1));
+      showToast('Message deleted.');
     } catch (err) {
-      setError(err.message || 'Failed to delete message');
+      showToast(err.message || 'Failed to delete message', 'error');
     } finally {
       setDeleteLoading(false);
     }
   };
 
-  const handleMarkRead = async (id) => {
-    try {
-      await markContactRead(id);
-      fetchData();
-    } catch (err) {
-      setError(err.message || 'Failed to mark as read');
+  const openView = async (row) => {
+    viewTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setViewItem(row);
+
+    if (!row.isRead) {
+      try {
+        const response = await markContactRead(row._id);
+        const updated = response?.data?.contactMessage || { ...row, isRead: true };
+        setData((prev) => prev.map((item) => (item._id === row._id ? { ...item, ...updated, isRead: true } : item)));
+        setViewItem((prev) => (prev && prev._id === row._id ? { ...prev, ...updated, isRead: true } : prev));
+      } catch (err) {
+        showToast(err.message || 'Failed to mark message as read', 'error');
+      }
     }
   };
 
-  const handleAddNote = async (e) => {
-    e.preventDefault();
-    if (!noteText.trim() || !noteId) return;
-    setNoteLoading(true);
+  const openEdit = (row) => {
+    setEditItem(row);
+    setEditStatus(row.isRead ? 'read' : 'unread');
+    setEditError(null);
+  };
+
+  const closeEdit = () => {
+    if (editLoading) return;
+    setEditItem(null);
+    setEditStatus('unread');
+    setEditError(null);
+  };
+
+  const handleUpdateStatus = async (event) => {
+    event.preventDefault();
+    if (!editItem) return;
+    setEditLoading(true);
+    setEditError(null);
     try {
-      await addContactNote(noteId, noteText.trim());
-      setNoteId(null);
-      setNoteText('');
-      fetchData();
+      const isRead = editStatus === 'read';
+      const response = await updateContactStatus(editItem._id, isRead);
+      const updated = response?.data?.contactMessage || { ...editItem, isRead };
+
+      setData((prev) => prev.map((item) => (item._id === editItem._id ? { ...item, ...updated } : item)));
+      setViewItem((prev) => (prev && prev._id === editItem._id ? { ...prev, ...updated } : prev));
+      setEditItem(null);
+      showToast('Status updated');
     } catch (err) {
-      setError(err.message || 'Failed to add note');
+      const message = err.response?.data?.message || err.message || 'Failed to update status';
+      setEditError(message);
     } finally {
-      setNoteLoading(false);
+      setEditLoading(false);
     }
   };
 
@@ -140,43 +267,92 @@ export function ContactMessages() {
     event.preventDefault();
     setFormError(null);
 
-    const formDataObj = new FormData();
-    formDataObj.append('name', formData.name);
-    formDataObj.append('email', formData.email);
-    formDataObj.append('phone', formData.phone);
-    formDataObj.append('subject', formData.subject);
-    formDataObj.append('message', formData.message);
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
+      subject: formData.subject.trim(),
+      message: formData.message.trim(),
+    };
 
     setFormLoading(true);
     try {
-      await createContactMessage(formDataObj);
+      const response = await createContactMessage(payload);
+      const created = response?.data?.contactMessage;
       closeForm();
-      fetchData();
+      setFormData(INITIAL_FORM);
+      setSearch('');
+      if (page === 1) {
+        if (created) {
+          setData((prev) => [created, ...prev.filter((item) => item._id !== created._id)]);
+          setTotal((prev) => prev + 1);
+        }
+        await fetchData();
+      } else {
+        setPage(1);
+      }
+      showToast('Message created');
     } catch (err) {
       const data = err.response?.data;
+      let message = 'Failed to create contact message. Please try again.';
       if (data?.details?.length) {
         const fieldErrors = data.details.map((d) => `${d.field}: ${d.message}`).join('; ');
-        setFormError(`Validation failed: ${fieldErrors}`);
+        message = `Validation failed: ${fieldErrors}`;
       } else if (data?.message) {
-        setFormError(data.message);
-      } else {
-        setFormError('Failed to create contact message. Please try again.');
+        message = data.message;
+      } else if (err.message) {
+        message = err.message;
       }
+      setFormError(message);
+      showToast(message, 'error');
     } finally {
       setFormLoading(false);
     }
   };
 
-  const rowActions = {
-    view: (row) => handleMarkRead(row._id),
-    edit: (row) => {
-      setNoteId(row._id);
+  const columns = [
+    { key: 'name', label: 'Name' },
+    { key: 'email', label: 'Email' },
+    {
+      key: 'subject',
+      label: 'Subject',
+      render: (row) => {
+        const subject = row.subject || '—';
+        return (
+          <div className="max-w-[320px]">
+            <p className="truncate" title={subject}>
+              {subject}
+            </p>
+          </div>
+        );
+      },
     },
-    delete: (row) => setDeleteId(row._id),
+    {
+      key: 'isRead',
+      label: 'Status',
+      render: (row) => (
+        <Badge variant={row.isRead ? 'success' : 'orange'}>
+          {row.isRead ? 'Read' : 'Unread'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'createdAt',
+      label: 'Received',
+      render: (row) => <span className="whitespace-nowrap">{formatDateTime(row.createdAt)}</span>,
+    },
+  ];
+
+  const rowActions = {
+    view: (row) => openView(row),
+    edit: (row) => openEdit(row),
+    delete: (row) => setDeleteTarget(row),
   };
 
   return (
     <Container className="py-6">
+      <Toast toast={toast} onClose={() => setToast(null)} />
+
       <PageHero
         eyebrow="Contact Management"
         title="Contact Messages"
@@ -188,7 +364,7 @@ export function ContactMessages() {
         title="All Contact Messages"
         subtitle="View and manage customer contact messages."
         actions={
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <input
               type="search"
               placeholder="Search by name, email, or subject..."
@@ -197,7 +373,8 @@ export function ContactMessages() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full sm:w-72 rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
+              className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 transition-colors focus:border-brand-600 focus:outline-none sm:w-72"
+              aria-label="Search contact messages"
             />
             <Button variant="primary" size="sm" onClick={openCreate}>
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -214,7 +391,7 @@ export function ContactMessages() {
       )}
 
       <DataTable
-        columns={COLUMNS}
+        columns={columns}
         data={data}
         loading={loading}
         emptyTitle="No contact messages found"
@@ -224,62 +401,177 @@ export function ContactMessages() {
         pageSize={pageSize}
         onPageChange={setPage}
         onRowAction={rowActions}
+        rowActionLabels={{
+          view: 'View message',
+          edit: 'Update status',
+          delete: 'Delete message',
+        }}
       />
 
-      {noteId && (
-        <Card padding="md" className="mt-4 max-w-md">
-          <PageHeader
-            title="Add Internal Note"
-            subtitle="Add an internal note to this contact message record."
+      {viewItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Contact message details"
+        >
+          <style>{`
+            @keyframes contactModalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes contactModalScaleIn { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+            @media (prefers-reduced-motion: reduce) {
+              .contact-modal-backdrop, .contact-modal-panel { animation: none !important; }
+            }
+          `}</style>
+          <button
+            type="button"
+            className="contact-modal-backdrop absolute inset-0"
+            aria-label="Close message details"
+            onClick={closeView}
+            style={{ backgroundColor: 'rgba(0,0,0,0.45)', animation: 'contactModalFadeIn 200ms ease-out' }}
           />
-          <form onSubmit={handleAddNote} className="space-y-3">
-            <textarea
-              rows={4}
-              value={noteText}
-              onChange={(e) => setNoteText(e.target.value)}
-              placeholder="Enter your internal note..."
-              className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors resize-y"
-            />
-            <div className="flex justify-end gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
+          <div
+            ref={viewDialogRef}
+            tabIndex={-1}
+            className="contact-modal-panel relative z-10 flex w-full flex-col bg-white outline-none"
+            style={{
+              width: '640px',
+              maxWidth: '92vw',
+              maxHeight: '85vh',
+              borderRadius: '16px',
+              boxShadow: '0 20px 45px rgba(0,0,0,0.18)',
+              animation: 'contactModalScaleIn 200ms ease-out',
+            }}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-charcoal-200 px-6 py-4">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-charcoal-500">Contact Message</p>
+                <h3 className="mt-1 text-xl font-semibold text-charcoal-950 break-words">
+                  {viewItem.name?.trim() || 'Not provided'}
+                </h3>
+              </div>
+              <button
                 type="button"
-                onClick={() => {
-                  setNoteId(null);
-                  setNoteText('');
-                }}
+                onClick={closeView}
+                className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-charcoal-400 hover:bg-charcoal-100 hover:text-charcoal-900"
+                aria-label="Close message details"
+                title="Close"
               >
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                type="submit"
-                loading={noteLoading}
-              >
-                Add Note
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto px-6 py-5">
+              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">Name</dt>
+                  <dd className="mt-1 text-charcoal-900 break-words">{viewItem.name?.trim() || 'Not provided'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">Email</dt>
+                  <dd className="mt-1 text-charcoal-900 break-words">{viewItem.email || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">Phone</dt>
+                  <dd className="mt-1 text-charcoal-900">{viewItem.phone?.trim() || 'Not provided'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">Subject</dt>
+                  <dd className="mt-1 text-charcoal-900 break-words">{viewItem.subject || '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">Status</dt>
+                  <dd className="mt-2">
+                    <Badge variant={viewItem.isRead ? 'success' : 'orange'}>
+                      {viewItem.isRead ? 'Read' : 'Unread'}
+                    </Badge>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">Received</dt>
+                  <dd className="mt-1 text-charcoal-900">{formatDateTime(viewItem.createdAt)}</dd>
+                </div>
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-charcoal-500">Message</dt>
+                  <dd className="mt-2 max-h-64 overflow-y-auto rounded-md border border-charcoal-200 bg-charcoal-50 p-3 whitespace-pre-wrap break-words text-charcoal-800">
+                    {viewItem.message?.trim() || 'No message provided.'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="flex items-center justify-end border-t border-charcoal-200 px-6 py-4">
+              <Button variant="primary" size="sm" onClick={closeView}>
+                Close
               </Button>
             </div>
-          </form>
-        </Card>
+          </div>
+        </div>
       )}
+
+      <Modal
+        isOpen={Boolean(editItem)}
+        onClose={closeEdit}
+        title="Update message"
+        loading={editLoading}
+        className="!max-w-[min(480px,92vw)]"
+      >
+        {editError && (
+          <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+            {editError}
+          </div>
+        )}
+        <form onSubmit={handleUpdateStatus} className="space-y-4">
+          <div>
+            <label htmlFor="message-status" className="mb-1 block text-xs font-medium text-charcoal-600">
+              Status <span className="text-red-500">*</span>
+            </label>
+            <select
+              id="message-status"
+              value={editStatus}
+              onChange={(e) => setEditStatus(e.target.value)}
+              className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 transition-colors focus:border-brand-600 focus:outline-none"
+              disabled={editLoading}
+            >
+              {STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="ghost" size="sm" type="button" onClick={closeEdit} disabled={editLoading}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              type="submit"
+              loading={editLoading}
+              disabled={editLoading || (editStatus === 'read') === Boolean(editItem?.isRead)}
+            >
+              Save
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {formMode === 'create' && (
         <Modal
           isOpen={formMode === 'create'}
           onClose={closeForm}
-          title="Create Contact Message"
+          title="New Message"
           loading={formLoading}
         >
           {formError && (
-            <div className="mb-4 p-3 rounded-md border border-red-200 bg-red-50 text-red-900 text-sm">
+            <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
               {formError}
             </div>
           )}
-          <form onSubmit={handleCreateSubmit} className="space-y-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={handleCreateSubmit} className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+              <label className="mb-1 block text-xs font-medium text-charcoal-600">
                 Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -287,12 +579,12 @@ export function ContactMessages() {
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="John Doe"
-                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
+                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 transition-colors focus:border-brand-600 focus:outline-none"
                 required
               />
             </div>
-            <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-charcoal-600">
                 Email <span className="text-red-500">*</span>
               </label>
               <input
@@ -300,12 +592,12 @@ export function ContactMessages() {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="john@example.com"
-                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
+                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 transition-colors focus:border-brand-600 focus:outline-none"
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+              <label className="mb-1 block text-xs font-medium text-charcoal-600">
                 Phone
               </label>
               <input
@@ -313,11 +605,11 @@ export function ContactMessages() {
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 placeholder="+1 234 567 8900"
-                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
+                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 transition-colors focus:border-brand-600 focus:outline-none"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+              <label className="mb-1 block text-xs font-medium text-charcoal-600">
                 Subject <span className="text-red-500">*</span>
               </label>
               <input
@@ -325,12 +617,12 @@ export function ContactMessages() {
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 placeholder="Inquiry about services"
-                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors"
+                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 transition-colors focus:border-brand-600 focus:outline-none"
                 required
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-xs font-medium text-charcoal-600 mb-1">
+              <label className="mb-1 block text-xs font-medium text-charcoal-600">
                 Message <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -338,27 +630,15 @@ export function ContactMessages() {
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 placeholder="Describe your message..."
-                className="w-full rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 focus:border-brand-600 focus:outline-none transition-colors resize-y"
+                className="w-full resize-y rounded-md border border-charcoal-300 bg-white px-3.5 py-2.5 text-base text-charcoal-900 transition-colors focus:border-brand-600 focus:outline-none"
                 required
               />
             </div>
-            <div className="md:col-span-2 flex justify-end gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                type="button"
-                onClick={closeForm}
-                disabled={formLoading}
-              >
+            <div className="flex justify-end gap-2 md:col-span-2">
+              <Button variant="ghost" size="sm" type="button" onClick={closeForm} disabled={formLoading}>
                 Cancel
               </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                type="submit"
-                loading={formLoading}
-                disabled={formLoading}
-              >
+              <Button variant="primary" size="sm" type="submit" loading={formLoading} disabled={formLoading}>
                 Create Message
               </Button>
             </div>
@@ -367,11 +647,11 @@ export function ContactMessages() {
       )}
 
       <ConfirmDialog
-        isOpen={Boolean(deleteId)}
-        onClose={() => setDeleteId(null)}
-        onConfirm={() => handleDelete(deleteId)}
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => handleDelete(deleteTarget?._id)}
         title="Delete Message"
-        message="This contact message will be permanently removed and cannot be recovered."
+        message="Delete this message? This cannot be undone."
         confirmLabel="Delete"
         loading={deleteLoading}
       />

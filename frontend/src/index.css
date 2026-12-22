@@ -2305,3 +2305,127 @@ dialog::backdrop {
   }
 }
 
+
+/* -------------------------------------------------------------------------
+   Home: Valued Industrial Customers marquee
+   ------------------------------------------------------------------------- */
+.ace-clients-section {
+  background: #f7f7f8;
+}
+
+.ace-clients-marquee {
+  position: relative;
+  overflow: hidden;
+}
+
+.ace-clients-marquee::before,
+.ace-clients-marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 56px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ace-clients-marquee::before {
+  left: 0;
+  background: linear-gradient(to right, #f7f7f8 0%, rgba(247, 247, 248, 0) 100%);
+}
+
+.ace-clients-marquee::after {
+  right: 0;
+  background: linear-gradient(to left, #f7f7f8 0%, rgba(247, 247, 248, 0) 100%);
+}
+
+.ace-clients-marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.ace-clients-marquee__group {
+  display: flex;
+  align-items: stretch;
+}
+
+.ace-clients-marquee__track--left {
+  animation: ace-marquee-left 80s linear infinite;
+}
+
+.ace-clients-marquee__track--right {
+  animation: ace-marquee-right 80s linear infinite;
+}
+
+.ace-clients-marquee:hover .ace-clients-marquee__track--left,
+.ace-clients-marquee:hover .ace-clients-marquee__track--right {
+  animation-play-state: paused;
+}
+
+@keyframes ace-marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes ace-marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.ace-clients-marquee .ace-client-card {
+  width: 340px;
+  flex: none;
+  margin-right: 24px;
+}
+
+.ace-client-card {
+  background: #ffffff;
+  border: 1px solid #e3e3e6;
+  border-bottom: 4px solid #ea580c;
+  border-radius: 6px;
+  padding: 24px;
+}
+
+.ace-client-card__serial {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9a9aa3;
+  letter-spacing: 0.02em;
+}
+
+.ace-client-card__name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #22252b;
+  white-space: nowrap;
+}
+
+.ace-client-card__location {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #5b6270;
+}
+
+@media (max-width: 639px) {
+  .ace-clients-marquee .ace-client-card {
+    width: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ace-clients-marquee {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ace-clients-marquee__track--left,
+  .ace-clients-marquee__track--right {
+    animation: none;
+  }
+}

@@ -51,7 +51,7 @@ const enquirySchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['new', 'in-progress', 'responded', 'closed'],
+      enum: ['new', 'in-progress', 'replied', 'responded', 'closed'],
       default: 'new',
     },
     internalNotes: [

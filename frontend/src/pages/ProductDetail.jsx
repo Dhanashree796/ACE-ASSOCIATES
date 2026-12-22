@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ArrowLeft, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowLeft, Mail, MapPin, Package, Phone } from 'lucide-react';
 import {
   Badge,
   Button,
   Card,
   Container,
-  IndustrialImage,
   PageHero,
-  SectionHeading,
 } from '../components/common';
 import api from '../services/api';
+import { getImageUrl } from '../utils/imageUrl';
 
 export function ProductDetail() {
   const { slug } = useParams();
@@ -67,10 +66,12 @@ export function ProductDetail() {
     );
   }
 
-  const primaryImage =
-    product.images && product.images.length > 0
-      ? product.images.find((img) => img.isPrimary) || product.images[0]
-      : null;
+  const rawImages = typeof product.images === 'string'
+    ? (() => { try { return JSON.parse(product.images); } catch { return []; } })()
+    : (product.images || []);
+  const images = Array.isArray(rawImages) ? rawImages : [];
+  const primaryImage = images.length > 0 ? (images.find((img) => img.isPrimary) || images[0]) : null;
+  const primaryImageUrl = primaryImage ? getImageUrl(primaryImage.url || primaryImage.path || primaryImage) : '';
 
   return (
     <>
@@ -95,30 +96,35 @@ export function ProductDetail() {
             {/* Product Images */}
             <div className="lg:col-span-5 space-y-4">
               <div className="aspect-video bg-charcoal-100 rounded-xl overflow-hidden">
-                {primaryImage ? (
+                {primaryImageUrl ? (
                   <img
-                    src={primaryImage.url}
+                    src={primaryImageUrl}
                     alt={product.name}
                     className="h-full w-full object-cover"
+                    onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextSibling?.style && (e.currentTarget.nextSibling.style.display = 'flex'); }}
                   />
-                ) : (
-                  <IndustrialImage
-                    src={null}
-                    alt={product.name}
-                    className="h-full w-full object-cover"
-                  />
-                )}
+                ) : null}
+                <div className={`h-full w-full items-center justify-center bg-charcoal-100 text-charcoal-500 ${primaryImageUrl ? 'hidden' : 'flex'}`}>
+                  <div className="text-center">
+                    <Package className="mx-auto h-10 w-10 text-charcoal-300" aria-hidden="true" />
+                    <p className="mt-2 text-sm">No image</p>
+                  </div>
+                </div>
               </div>
-              {product.images && product.images.length > 1 && (
+              {images.length > 1 && (
                 <div className="grid grid-cols-3 gap-2">
-                  {product.images.map((img, index) => (
-                    <img
-                      key={img._id}
-                      src={img.url}
-                      alt={`${product.name} ${index + 1}`}
-                      className="h-24 w-full object-cover rounded-lg cursor-pointer hover:ring-2 hover:ring-brand-600 transition-ring"
-                    />
-                  ))}
+                  {images.map((img, index) => {
+                    const url = getImageUrl(img?.url || img?.path || img);
+                    return (
+                      <img
+                        key={img?._id || img?.path || index}
+                        src={url}
+                        alt={`${product.name} ${index + 1}`}
+                        className="h-24 w-full object-cover rounded-lg"
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                      />
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -138,21 +144,27 @@ export function ProductDetail() {
                 {product.fullDescription || product.shortDescription}
               </p>
 
-              {product.features && product.features.length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-charcoal-950 mb-3">
-                    Key Features
-                  </h3>
-                  <ul className="space-y-2 text-sm text-charcoal-700">
-                    {product.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2">
-                        <span className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              {(() => {
+                const raw = Array.isArray(product.features)
+                  ? product.features
+                  : (typeof product.features === 'string' ? [product.features] : []);
+                const features = raw.flatMap((f) => String(f).split(/,|\r?\n/)).map((f) => f.trim()).filter(Boolean);
+                return features.length > 0 ? (
+                  <div>
+                    <h3 className="text-sm font-semibold text-charcoal-950 mb-3">
+                      Key Features
+                    </h3>
+                    <ul className="space-y-2 text-sm text-charcoal-700">
+                      {features.map((feature, index) => (
+                        <li key={`${feature}-${index}`} className="flex items-start gap-2">
+                          <span className="mt-1 h-1.5 w-1.5 rounded-full bg-brand-600 flex-shrink-0" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null;
+              })()}
 
               {product.specifications && product.specifications.length > 0 && (
                 <div className="border border-charcoal-200 rounded-lg p-4">

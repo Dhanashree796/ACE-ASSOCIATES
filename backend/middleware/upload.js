@@ -80,16 +80,17 @@ export const createUploader = (folder = 'documents') => {
     }
 
     const ext = path.extname(file.originalname).toLowerCase();
-    const isMimeAllowed = policy.mimeTypes.has(file.mimetype);
+    const mime = (file.mimetype || '').toLowerCase();
+    const isMimeAllowed = policy.mimeTypes.has(mime);
     const isExtAllowed = policy.extensions.has(ext);
+    const isGenericMime = !mime || mime === 'application/octet-stream';
 
-    if (!isMimeAllowed || !isExtAllowed) {
+    // Allow valid extensions; some browsers send generic/incorrect MIME for .doc files.
+    if (!isExtAllowed || (!isMimeAllowed && !isGenericMime)) {
       return cb(
         new ApiError(
           400,
-          `Unsupported file type for ${folder}. Allowed extensions: ${[
-            ...policy.extensions,
-          ].join(', ')}`
+          `Unsupported file type. Allowed extensions: ${[...policy.extensions].join(', ')}`
         )
       );
     }

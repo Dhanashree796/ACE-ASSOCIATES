@@ -2,6 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import asyncHandler from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/apiResponse.js';
+import ApiError from '../utils/ApiError.js';
 import Product from '../models/Product.js';
 import {
   createProduct,
@@ -30,6 +31,26 @@ const toImageUrl = (req, image) => {
   if (!image || !image.path) return null;
   const normalized = image.path.replace(/\\/g, '/');
   return `${req.protocol}://${req.get('host')}/${normalized}`;
+};
+
+const normalizeFeatures = (value) => {
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => String(item).split(',')).map((s) => s.trim()).filter(Boolean);
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.flatMap((item) => String(item).split(',')).map((s) => s.trim()).filter(Boolean);
+      }
+    } catch {
+      // not JSON
+    }
+    return trimmed.split(/\r?\n|,/).map((s) => s.trim()).filter(Boolean);
+  }
+  return [];
 };
 
 const toProductResponse = (req, product) => {
@@ -87,9 +108,11 @@ export const createProductItem = asyncHandler(async (req, res) => {
   }
 
   const slug = req.body.slug || slugify(req.body.name);
+  const features = normalizeFeatures(req.body.features);
 
   const product = await createProduct({
     ...req.body,
+    ...(req.body.features !== undefined ? { features } : {}),
     slug,
     images,
   });
@@ -106,6 +129,9 @@ export const updateProductItem = asyncHandler(async (req, res) => {
   const updateData = { ...req.body };
   if (updateData.name && !updateData.slug) {
     updateData.slug = slugify(updateData.name);
+  }
+  if (updateData.features !== undefined) {
+    updateData.features = normalizeFeatures(updateData.features);
   }
 
   let imagesToDelete = [];
@@ -139,7 +165,7 @@ export const updateProductItem = asyncHandler(async (req, res) => {
     const updated = await Product.findByIdAndUpdate(
       req.params.id,
       { images: allImages },
-      { new: true }
+      { new: true, runValidators: true }
     ).lean();
     product.images = (updated && updated.images) || allImages;
   }

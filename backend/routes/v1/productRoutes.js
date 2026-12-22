@@ -110,6 +110,7 @@ router.patch(
   csrfOriginCheck,
   authenticate,
   authorize('admin'),
+  productsUpload.array('images', 5),
   updateProductValidation,
   validateRequest,
   updateProductItem

@@ -5,6 +5,7 @@ import {
   getContactMessages,
   getContactMessageById,
   markContactRead,
+  updateContactStatus,
   addContactNote,
   deleteContactMessage,
 } from '../services/contactService.js';
@@ -32,6 +33,12 @@ export const getContactMessage = asyncHandler(async (req, res) => {
 export const markContactMessageRead = asyncHandler(async (req, res) => {
   const contactMessage = await markContactRead(req.params.id);
   return sendSuccess(res, 200, { contactMessage }, 'Contact message marked as read');
+});
+
+export const changeContactMessageStatus = asyncHandler(async (req, res) => {
+  const { isRead } = req.body;
+  const contactMessage = await updateContactStatus(req.params.id, isRead);
+  return sendSuccess(res, 200, { contactMessage }, 'Contact message status updated successfully');
 });
 
 export const addContactInternalNote = asyncHandler(async (req, res) => {

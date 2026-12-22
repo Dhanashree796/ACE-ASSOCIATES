@@ -3,9 +3,6 @@ import axios from 'axios';
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json',
-  },
   timeout: 10000,
 });
 
@@ -17,13 +14,27 @@ const requestKey = (config) => `${config.method?.toUpperCase() || 'GET'}:${confi
 const originalRequest = api.request.bind(api);
 
 api.request = async (config) => {
-  const key = requestKey(config);
+  const nextConfig = { ...config };
 
-  if (config.method?.toLowerCase() === 'get' && inFlight.has(key)) {
+  // Let the browser/axios set the correct Content-Type (including multipart boundary).
+  if (typeof FormData !== 'undefined' && nextConfig.data instanceof FormData) {
+    if (nextConfig.headers) {
+      const headers = { ...nextConfig.headers };
+      delete headers['Content-Type'];
+      delete headers['content-type'];
+      nextConfig.headers = headers;
+    }
+  } else if (nextConfig.data && !(typeof FormData !== 'undefined' && nextConfig.data instanceof FormData)) {
+    // Axios sets JSON content-type automatically for plain objects; keep explicit header out.
+  }
+
+  const key = requestKey(nextConfig);
+
+  if (nextConfig.method?.toLowerCase() === 'get' && inFlight.has(key)) {
     return inFlight.get(key);
   }
 
-  const promise = originalRequest(config).finally(() => {
+  const promise = originalRequest(nextConfig).finally(() => {
     inFlight.delete(key);
   });
 

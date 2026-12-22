@@ -19,6 +19,15 @@ const BACKEND_ROOT = path.resolve(__dirname, '..');
 const UPLOADS_ROOT = path.join(BACKEND_ROOT, 'uploads');
 
 export const submitApplication = asyncHandler(async (req, res) => {
+  console.log('[careers] submit application', {
+    bodyKeys: Object.keys(req.body || {}),
+    applicantName: req.body?.applicantName,
+    hasFile: Boolean(req.file),
+    fileName: req.file?.originalname,
+    mimeType: req.file?.mimetype,
+    size: req.file?.size,
+  });
+
   if (!req.file) {
     throw new ApiError(400, 'Resume file is required');
   }
@@ -40,6 +49,15 @@ export const submitApplication = asyncHandler(async (req, res) => {
 });
 
 export const createApplicationAdmin = asyncHandler(async (req, res) => {
+  console.log('[careers] admin create application', {
+    bodyKeys: Object.keys(req.body || {}),
+    applicantName: req.body?.applicantName,
+    hasFile: Boolean(req.file),
+    fileName: req.file?.originalname,
+    mimeType: req.file?.mimetype,
+    size: req.file?.size,
+  });
+
   if (!req.file) {
     throw new ApiError(400, 'Resume file is required');
   }

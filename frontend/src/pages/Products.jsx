@@ -16,10 +16,17 @@ import {
 } from '../components/public';
 import usePublicResource from '../hooks/usePublicResource';
 import { fetchPublicProducts } from '../services/publicApi';
+import { getImageUrl } from '../utils/imageUrl';
 
 const getProductImage = (product) => {
-  const first = Array.isArray(product?.images) ? product.images[0] : null;
-  return first?.url || '';
+  let images = product?.images;
+  if (typeof images === 'string') {
+    try { images = JSON.parse(images); } catch { images = []; }
+  }
+  const first = Array.isArray(images) ? images[0] : null;
+  if (!first) return '';
+  if (typeof first === 'string') return getImageUrl(first);
+  return getImageUrl(first.url || first.path || '');
 };
 
 function ProductsSkeleton() {

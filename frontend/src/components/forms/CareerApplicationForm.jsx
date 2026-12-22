@@ -258,9 +258,9 @@ export function CareerApplicationForm() {
         )}
       </div>
 
-      <Button type="submit" size="lg" loading={isSubmitting}>
+      <Button type="submit" size="lg" loading={isSubmitting} disabled={isSubmitting}>
         <Upload className="h-4 w-4" aria-hidden="true" />
-        Submit Application
+        {isSubmitting ? 'Submitting...' : 'Submit Application'}
       </Button>
     </form>
   );

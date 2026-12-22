@@ -3,7 +3,7 @@ import { Factory } from 'lucide-react';
 
 export function IndustrialImage({
   src,
-  alt,
+  alt = '',
   className = '',
   loading = 'lazy',
 }) {
@@ -13,12 +13,12 @@ export function IndustrialImage({
     return (
       <div
         role="img"
-        aria-label={alt}
+        aria-label={alt || 'No image'}
         className={`flex flex-col items-center justify-center bg-charcoal-100 text-charcoal-500 ${className}`.trim()}
       >
         <Factory className="h-10 w-10 text-charcoal-400" aria-hidden="true" />
         <span className="mt-2 px-4 text-center text-xs font-medium text-charcoal-500">
-          {alt}
+          No image
         </span>
       </div>
     );

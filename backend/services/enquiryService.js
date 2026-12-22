@@ -1,7 +1,7 @@
 import Enquiry from '../models/Enquiry.js';
 import ApiError from '../utils/ApiError.js';
 
-const VALID_STATUSES = ['new', 'in-progress', 'responded', 'closed'];
+const VALID_STATUSES = ['new', 'in-progress', 'replied', 'responded', 'closed'];
 
 export const createEnquiry = async (data) => {
   const enquiry = await Enquiry.create(data);

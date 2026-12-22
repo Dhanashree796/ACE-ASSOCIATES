@@ -120,7 +120,7 @@ const listEnquiriesValidation = [
   query('page').optional().isInt({ min: 1 }).toInt(),
   query('pageSize').optional().isInt({ min: 1, max: 100 }).toInt(),
   query('search').optional().trim(),
-  query('status').optional().isIn(['new', 'in-progress', 'responded', 'closed']),
+  query('status').optional().isIn(['new', 'in-progress', 'replied', 'responded', 'closed']),
   query('sortBy').optional().isIn(['createdAt', 'updatedAt', 'fullName', 'email', 'status']),
   query('sortOrder').optional().isIn(['asc', 'desc']),
 ];
@@ -148,7 +148,7 @@ const updateStatusValidation = [
     .trim()
     .notEmpty()
     .withMessage('Status is required')
-    .isIn(['new', 'in-progress', 'responded', 'closed'])
+    .isIn(['new', 'in-progress', 'replied', 'responded', 'closed'])
     .withMessage('Invalid status value'),
 ];
 

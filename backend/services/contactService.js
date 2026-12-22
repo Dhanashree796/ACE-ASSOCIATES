@@ -57,6 +57,20 @@ export const markContactRead = async (id) => {
   return contactMessage;
 };
 
+export const updateContactStatus = async (id, isRead) => {
+  const contactMessage = await ContactMessage.findByIdAndUpdate(
+    id,
+    { isRead: Boolean(isRead) },
+    { new: true, runValidators: true }
+  ).lean();
+
+  if (!contactMessage) {
+    throw new ApiError(404, 'Contact message not found');
+  }
+
+  return contactMessage;
+};
+
 export const addContactNote = async (id, note) => {
   const contactMessage = await ContactMessage.findById(id);
   if (!contactMessage) {
