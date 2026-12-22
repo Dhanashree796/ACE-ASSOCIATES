@@ -13,7 +13,7 @@ import ApiError from '../utils/ApiError.js';
 const getAccessCookieOptions = () => ({
   httpOnly: true,
   secure: env.isProduction,
-  sameSite: env.isProduction ? 'strict' : 'lax',
+  sameSite: env.isProduction ? 'none' : 'lax',
   path: '/',
   maxAge: env.cookieMaxAgeMs,
 });
@@ -21,7 +21,7 @@ const getAccessCookieOptions = () => ({
 const getRefreshCookieOptions = () => ({
   httpOnly: true,
   secure: env.isProduction,
-  sameSite: env.isProduction ? 'strict' : 'lax',
+  sameSite: env.isProduction ? 'none' : 'lax',
   path: '/',
   maxAge: env.refreshTokenCookieMaxAgeMs,
 });
