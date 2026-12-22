@@ -13,7 +13,7 @@ export function BrandLogo({ className = '', variant = 'light' }) {
 
   if (isDarkSurface) {
     return (
-      <span className="inline-flex items-center rounded-md bg-white px-2.5 py-1.5 shadow-xs">
+      <span className="inline-flex items-center rounded-md px-2.5 py-1.5 shadow-xs">
         {image}
       </span>
     );
