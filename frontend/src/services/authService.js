@@ -13,3 +13,8 @@ export const getMeRequest = async () => {
   const { data } = await api.get('/auth/me');
   return data.data.user;
 };
+
+export const refreshTokenRequest = async () => {
+  const { data } = await api.post('/auth/refresh');
+  return data.data.user;
+};

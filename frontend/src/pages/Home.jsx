@@ -166,7 +166,7 @@ export function Home() {
       (entries) => {
         entries.forEach((entry) => {
           const shouldReveal = entry.target.classList.contains('reveal-right')
-            ? entry.intersectionRatio >= 0.5
+            ? entry.intersectionRatio >= 0.15
             : entry.isIntersecting;
           entry.target.classList.toggle('is-visible', shouldReveal);
         });
@@ -206,7 +206,7 @@ export function Home() {
               <span className="hidden h-px w-10 bg-brand-500/90 sm:block" aria-hidden="true" />
             </p>
 
-            <h1 className="hero-anim-slide mt-5 max-w-5xl text-[2.35rem] font-extrabold leading-[1.06] tracking-[-0.02em] text-white sm:mt-6 sm:text-5xl md:text-6xl lg:text-[4.1rem] xl:text-[4.75rem] [animation-delay:260ms]">
+            <h1 className="hero-anim-slide mt-5 max-w-5xl text-[clamp(2rem,4.8vw,3.9rem)] font-extrabold leading-[1.06] tracking-[-0.02em] text-white sm:mt-6 [animation-delay:260ms]">
               <span className="block">Precision <span className="text-brand-500">Industrial</span></span>
               <span className="mt-1 block">Automation &amp; CNC Solutions</span>
             </h1>
@@ -393,12 +393,12 @@ export function Home() {
             </div>
           </div>
 
-          <div className="reveal-right mt-12" style={{ '--reveal-delay': '120ms' }}>
+          <div className="reveal-right mt-12" style={{ '--reveal-delay': '40ms' }}>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {SERVICES_DATA.map((service) => {
+              {SERVICES_DATA.map((service, index) => {
                 const Icon = SERVICE_ICONS[service.id] || Wrench;
-                return (
-                  <article key={service.id} className="ace-service-card">
+                  return (
+                    <article key={service.id} className="ace-service-card" style={{ '--reveal-delay': `${index * 80}ms` }}>
                     <div className="ace-service-card__inner">
                       <div className="ace-service-card__top">
                         <div className="ace-service-card__icon" aria-hidden="true">
@@ -490,7 +490,7 @@ export function Home() {
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3 lg:mt-14 lg:gap-7">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:mt-14 lg:gap-7">
             {previewProducts.map((product, index) => {
               const Icon = PRODUCT_ICONS[product.category] || Boxes;
 
@@ -504,7 +504,7 @@ export function Home() {
                     <IndustrialImage
                       src={product.image}
                       alt={product.title}
-                      className="h-60 w-full object-cover"
+                      className="h-48 w-full object-cover"
                     />
                     <span className="ace-product-card__icon" aria-hidden="true">
                       <Icon />

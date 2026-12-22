@@ -1,171 +1,248 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
-  Badge,
-  Button,
-  Card,
-  Container,
-  CtaBanner,
-  IndustrialImage,
-  PageHero,
-  SectionHeading,
-} from '../components/common';
-import api from '../services/api';
+  ArrowRight,
+  CheckCircle2,
+  Cpu,
+  Factory,
+  Package,
+  RefreshCw,
+  Settings,
+  Wrench,
+} from 'lucide-react';
+import { Container, CtaBanner, IndustrialImage } from '../components/common';
+import {
+  PublicButton,
+  PublicPageHero,
+  PublicSectionHeading,
+  Reveal,
+} from '../components/public';
+import usePublicResource from '../hooks/usePublicResource';
+import { fetchPublicServices } from '../services/publicApi';
+
+const getServiceIcon = (title = '') => {
+  const value = String(title).toLowerCase();
+  if (value.includes('retrofit')) return Wrench;
+  if (value.includes('recondition') || value.includes('upgrad')) return RefreshCw;
+  if (
+    value.includes('plc') ||
+    value.includes('software') ||
+    value.includes('control') ||
+    value.includes('automation')
+  ) {
+    return Cpu;
+  }
+  if (value.includes('spare')) return Package;
+  if (
+    value.includes('special') ||
+    value.includes('cnc') ||
+    value.includes('machine')
+  ) {
+    return Factory;
+  }
+  return Settings;
+};
+
+const getImageUrl = (service) => {
+  if (!service?.image) return '';
+  if (typeof service.image === 'string') return service.image;
+  return service.image.url || '';
+};
+
+function ServicesSkeleton() {
+  return (
+    <div className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div key={index} className="border border-[#1e2023]/10 bg-white">
+          <div className="ace-pub-skeleton aspect-[16/10] w-full" />
+          <div className="space-y-4 p-7">
+            <div className="ace-pub-skeleton h-6 w-3/4" />
+            <div className="ace-pub-skeleton h-4 w-full" />
+            <div className="ace-pub-skeleton h-4 w-5/6" />
+            <div className="ace-pub-skeleton h-4 w-2/3" />
+            <div className="ace-pub-skeleton mt-6 h-[52px] w-44" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ServicesStateCard({ icon: Icon, title, message, onRetry }) {
+  return (
+    <div className="mt-12 border border-[#1e2023]/10 bg-white p-8 text-center sm:p-14">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center border border-[#fd5f04]/25 bg-[#fff3ed] text-[#fd5f04]">
+        <Icon className="h-6 w-6" aria-hidden="true" />
+      </div>
+      <h2 className="mt-6 text-xl font-bold text-[#1e2023] sm:text-2xl">{title}</h2>
+      <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#555555]">
+        {message}
+      </p>
+      <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        {onRetry && (
+          <PublicButton
+            variant="primary"
+            icon={RefreshCw}
+            iconPosition="left"
+            onClick={onRetry}
+          >
+            Try Again
+          </PublicButton>
+        )}
+        <PublicButton to="/contact" variant="outline" icon={ArrowRight}>
+          Contact Us
+        </PublicButton>
+      </div>
+    </div>
+  );
+}
 
 export function Services() {
-  const [services, setServices] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { data, loading, error, reload } = usePublicResource(fetchPublicServices);
+  const services = Array.isArray(data) ? data : [];
+  const serviceCount = services.length;
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await api.get('/services');
-      const allServices = Array.isArray(response.data?.data?.data)
-        ? response.data.data.data
-        : [];
-      const activeServices = allServices.filter(
-        (service) => service && service.isActive !== false
-      );
-      setServices(activeServices);
-    } catch (err) {
-      console.error('[Services] Failed to load services:', err);
-      setError(err.response?.data?.message || 'Failed to load services');
-      setServices([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
-  return (  
-    <>
-      <PageHero
+  return (
+    <div className="ace-pub">
+      <PublicPageHero
         eyebrow="What We Do"
         title="Industrial Automation Services"
         subtitle="End-to-end engineering services spanning Special Purpose CNC Machines, Retrofitting, Reconditioning, PLC Installations, Software Development, and Automation Spares."
         breadcrumbLabel="Services"
       />
 
-      <section className="py-16 sm:py-20 bg-charcoal-50">
-        <Container>
-          {error && (
-            <Card padding="md" className="mt-8 border-red-200 bg-red-50 text-red-900">
-              <p className="text-sm">{error}</p>
-            </Card>
-          )}
+      <section className="relative overflow-hidden bg-[#fffaf5] py-20 sm:py-24">
+        <div
+          className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#fd5f04]/5 blur-3xl"
+          aria-hidden="true"
+        />
+        <Container className="relative">
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <PublicSectionHeading
+              eyebrow="Service Divisions"
+              title={
+                serviceCount > 0
+                  ? `${serviceCount} Core Engineering ${
+                      serviceCount === 1 ? 'Capability' : 'Capabilities'
+                    }`
+                  : 'Core Engineering Capabilities'
+              }
+              subtitle="Select any service below to submit a technical or commercial enquiry."
+            />
+            <div className="flex shrink-0 flex-col gap-2 border-l-4 border-[#fd5f04] pl-5">
+              <span className="ace-pub-display text-3xl font-bold leading-none text-[#1e2023]">
+                {loading ? '—' : String(serviceCount).padStart(2, '0')}
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#555555]">
+                Active Services
+              </span>
+            </div>
+          </div>
 
-          <SectionHeading
-            eyebrow="Service Divisions"
-            title="Six Core Engineering Capabilities"
-            subtitle="Select any service below to submit a technical or commercial enquiry."
-          />
+          {loading ? (
+            <ServicesSkeleton />
+          ) : error ? (
+            <ServicesStateCard
+              icon={Settings}
+              title="Unable to load services"
+              message={
+                error ||
+                'Our services could not be loaded right now. Please try again in a moment.'
+              }
+              onRetry={reload}
+            />
+          ) : services.length === 0 ? (
+            <ServicesStateCard
+              icon={CheckCircle2}
+              title="No services available yet"
+              message="Please contact us directly for service inquiries."
+              onRetry={reload}
+            />
+          ) : (
+            <div className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+              {services.map((service, index) => {
+                const Icon = getServiceIcon(service.title);
+                const imageUrl = getImageUrl(service);
+                const title = service.title || 'Untitled Service';
+                const benefits = Array.isArray(service.benefits)
+                  ? service.benefits.filter(Boolean)
+                  : [];
+                const detailSlug = service.slug || service._id;
 
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
-            {loading ? (
-              <div className="col-span-2 flex min-h-[300px] items-center justify-center">
-                <CheckCircle2 className="h-10 w-10 text-charcoal-400 animate-pulse" aria-hidden="true" />
-              </div>
-            ) : services.length === 0 ? (
-              <Card
-                padding="lg"
-                className="col-span-2 mt-10 text-center"
-              >
-                <CheckCircle2
-                  className="mx-auto h-10 w-10 text-charcoal-400"
-                  aria-hidden="true"
-                />
-                <h2 className="mt-3 text-lg font-bold text-charcoal-950">
-                  No services available yet
-                </h2>
-                <p className="mt-1 text-sm text-charcoal-600">
-                  Please contact us directly for service inquiries.
-                </p>
-              </Card>
-            ) : (
-              services.map((service, index) => {
-                if (!service) return null;
                 return (
-                  <Link
-                    key={service._id || index}
-                    to={`/services/${service.slug || service._id || ''}`}
-                    className="block"
-                  >
-                    <Card
-                      padding="none"
-                      hoverable
-                      className="overflow-hidden flex flex-col"
-                    >
-                    <div className="relative h-56 w-full overflow-hidden bg-charcoal-900 group">
-                      {service.image ? (
-                        <img
-                          src={service.image.url}
-                          alt={service.title || 'Service'}
-                          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
+                  <Reveal key={service._id || `${title}-${index}`} delay={(index % 3) * 100}>
+                    <article className="ace-pub-card group h-full overflow-hidden">
+                      <div className="ace-pub-card__media aspect-[16/10] w-full">
                         <IndustrialImage
-                          src={null}
-                          alt={service.title || 'Service'}
+                          src={imageUrl || null}
+                          alt={title}
+                          loading={index < 3 ? 'eager' : 'lazy'}
                           className="h-full w-full object-cover"
                         />
-                      )}
-                      <div className="absolute left-4 top-4">
-                        <Badge variant="charcoal">
-                          0{index + 1} &bull; Service
-                        </Badge>
+                        <div className="ace-pub-card__shine" aria-hidden="true" />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a1119]/55 via-transparent to-transparent" />
+                        <span className="absolute left-4 top-4 z-10 bg-[#fd5f04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white">
+                          Service {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center border border-white/20 bg-[#0a1119]/75 text-[#ff792d] backdrop-blur-sm">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
                       </div>
-                    </div>
 
-                    <div className="flex flex-1 flex-col p-6 sm:p-8">
-                      <h2 className="text-xl font-bold text-charcoal-950">
-                        {service.title || 'Untitled Service'}
-                      </h2>
-                      <p className="mt-3 text-sm leading-relaxed text-charcoal-600">
-                        {service.shortDescription || 'No description available.'}
-                      </p>
+                      <div className="flex flex-1 flex-col p-6 sm:p-7">
+                        <h2 className="text-xl font-bold leading-snug text-[#1e2023]">
+                          {title}
+                        </h2>
+                        <p className="mt-3 text-[15px] leading-relaxed text-[#555555]">
+                          {service.shortDescription || 'No description available.'}
+                        </p>
 
-                      {service.benefits && service.benefits.length > 0 && (
-                        <ul className="mt-5 space-y-2 border-t border-charcoal-100 pt-5 text-sm text-charcoal-700 flex-1">
-                          {service.benefits.map((point, benefitIdx) => (
-                            <li key={benefitIdx} className="flex items-start gap-2">
-                              <CheckCircle2
-                                className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
-                                aria-hidden="true"
-                              />
-                              <span>{point}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                        {benefits.length > 0 && (
+                          <ul className="mt-5 flex-1 space-y-2.5 border-t border-[#1e2023]/10 pt-5">
+                            {benefits.map((point, benefitIndex) => (
+                              <li
+                                key={`${point}-${benefitIndex}`}
+                                className="flex items-start gap-2.5 text-sm leading-relaxed text-[#3f454c]"
+                              >
+                                <CheckCircle2
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#fd5f04]"
+                                  aria-hidden="true"
+                                />
+                                <span>{point}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
 
-                      <div className="mt-6 pt-2">
-                        <Button
-                          to={`/enquiry?item=${encodeURIComponent(service.title || 'Service')}`}
-                          variant="primary"
-                          size="sm"
-                        >
-                          Enquire About {service.title || 'Service'}
-                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </Button>
+                        <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-[#1e2023]/10 pt-5">
+                          <PublicButton
+                            to={`/enquiry?item=${encodeURIComponent(title)}`}
+                            variant="primary"
+                            icon={ArrowRight}
+                          >
+                            Enquire Now
+                          </PublicButton>
+                          {detailSlug && (
+                            <Link
+                              to={`/services/${detailSlug}`}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[#1e2023] transition-colors hover:text-[#fd5f04]"
+                            >
+                              View Details
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Link>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    </Card>
-                    </Link>
+                    </article>
+                  </Reveal>
                 );
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )}
         </Container>
       </section>
 
-      <CtaBanner />
-    </>
+      <CtaBanner variant="light" headingColor="#FFFFFF" />
+    </div>
   );
 }
 

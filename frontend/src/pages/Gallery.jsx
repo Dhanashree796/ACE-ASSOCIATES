@@ -1,85 +1,195 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Image as ImageIcon, Maximize2, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Badge,
-  Card,
-  Container,
-  CtaBanner,
-  IndustrialImage,
-  LoadingState,
-  PageHero,
-  SectionHeading,
-} from '../components/common';
-import api from '../services/api';
+  ChevronLeft,
+  ChevronRight,
+  Image as ImageIcon,
+  Maximize2,
+  RefreshCw,
+  X,
+} from 'lucide-react';
+import { Container, CtaBanner, IndustrialImage } from '../components/common';
+import {
+  PublicButton,
+  PublicPageHero,
+  PublicSectionHeading,
+  Reveal,
+} from '../components/public';
+import usePublicResource from '../hooks/usePublicResource';
+import { fetchPublicGallery } from '../services/publicApi';
+
+function GallerySkeleton() {
+  return (
+    <div className="mt-10" aria-busy="true">
+      <div className="flex flex-wrap gap-2.5">
+        {Array.from({ length: 5 }).map((_, index) => (
+          <div key={index} className="ace-pub-skeleton h-11 w-32" />
+        ))}
+      </div>
+      <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div key={index} className="border border-[#1e2023]/10 bg-white">
+            <div className="ace-pub-skeleton aspect-[4/3] w-full" />
+            <div className="space-y-3 p-5">
+              <div className="ace-pub-skeleton h-5 w-3/4" />
+              <div className="ace-pub-skeleton h-4 w-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GalleryStateCard({ title, message, onRetry }) {
+  return (
+    <div className="mt-10 border border-[#1e2023]/10 bg-white p-8 text-center sm:p-14">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center border border-[#fd5f04]/25 bg-[#fff3ed] text-[#fd5f04]">
+        <ImageIcon className="h-6 w-6" aria-hidden="true" />
+      </div>
+      <h2 className="mt-6 text-xl font-bold text-[#1e2023] sm:text-2xl">{title}</h2>
+      <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#555555]">
+        {message}
+      </p>
+      <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        {onRetry && (
+          <PublicButton
+            variant="primary"
+            icon={RefreshCw}
+            iconPosition="left"
+            onClick={onRetry}
+          >
+            Try Again
+          </PublicButton>
+        )}
+        <PublicButton to="/contact" variant="outline" icon={ChevronRight}>
+          Contact Us
+        </PublicButton>
+      </div>
+    </div>
+  );
+}
 
 export function Gallery() {
+  const { data, loading, error, reload } = usePublicResource(fetchPublicGallery);
   const [activeCategory, setActiveCategory] = useState('all');
   const [selectedIndex, setSelectedIndex] = useState(null);
   const dialogRef = useRef(null);
-  const [galleryItems, setGalleryItems] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [itemsResponse, categoriesResponse] = await Promise.all([
-        api.get('/gallery'),
-        api.get('/gallery/categories'),
-      ]);
-      setGalleryItems(itemsResponse.data?.data?.data || []);
-      setCategories(categoriesResponse.data.categories || []);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load gallery');
-      setGalleryItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const galleryItems = useMemo(
+    () => (Array.isArray(data?.items) ? data.items : []),
+    [data]
+  );
+  const categories = useMemo(
+    () => (Array.isArray(data?.categories) ? data.categories : []),
+    [data]
+  );
+
+  const tiles = useMemo(() => {
+    const list = [];
+    galleryItems.forEach((item, itemIndex) => {
+      const images = Array.isArray(item.images)
+        ? item.images.filter((image) => image && image.url)
+        : [];
+      const baseTitle = item.title || 'Gallery Image';
+      const baseAlt = item.alt || baseTitle;
+      const category = typeof item.category === 'string' ? item.category.trim() : '';
+      const description = item.description || '';
+
+      if (images.length === 0) {
+        list.push({
+          key: `${item._id || itemIndex}-placeholder`,
+          url: '',
+          alt: baseAlt,
+          title: baseTitle,
+          description,
+          category,
+        });
+        return;
+      }
+
+      images.forEach((image, imageIndex) => {
+        list.push({
+          key: `${item._id || itemIndex}-${imageIndex}`,
+          url: image.url,
+          alt:
+            images.length > 1
+              ? `${baseAlt} — Image ${imageIndex + 1}`
+              : baseAlt,
+          title: baseTitle,
+          description,
+          category,
+        });
+      });
+    });
+    return list;
+  }, [galleryItems]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (
+      activeCategory !== 'all' &&
+      !loading &&
+      data &&
+      !categories.includes(activeCategory)
+    ) {
+      setActiveCategory('all');
+    }
+  }, [activeCategory, categories, data, loading]);
 
-  const filteredItems =
-    activeCategory === 'all'
-      ? galleryItems
-      : galleryItems.filter((item) => item.category === activeCategory);
+  const filteredTiles = useMemo(
+    () =>
+      activeCategory === 'all'
+        ? tiles
+        : tiles.filter((tile) => tile.category === activeCategory),
+    [activeCategory, tiles]
+  );
 
-  const selectedItem =
-    selectedIndex !== null ? filteredItems[selectedIndex] || null : null;
+  const categoryCounts = useMemo(() => {
+    const map = new Map();
+    tiles.forEach((tile) => {
+      if (tile.category) {
+        map.set(tile.category, (map.get(tile.category) || 0) + 1);
+      }
+    });
+    return map;
+  }, [tiles]);
+
+  const selectedTile =
+    selectedIndex !== null ? filteredTiles[selectedIndex] || null : null;
 
   const closeModal = useCallback(() => setSelectedIndex(null), []);
 
   const showPrev = useCallback(() => {
-    if (filteredItems.length <= 1) return;
+    if (filteredTiles.length <= 1) return;
     setSelectedIndex((prev) =>
-      prev === null ? null : (prev - 1 + filteredItems.length) % filteredItems.length
+      prev === null
+        ? null
+        : (prev - 1 + filteredTiles.length) % filteredTiles.length
     );
-  }, [filteredItems.length]);
+  }, [filteredTiles.length]);
 
   const showNext = useCallback(() => {
-    if (filteredItems.length <= 1) return;
+    if (filteredTiles.length <= 1) return;
     setSelectedIndex((prev) =>
-      prev === null ? null : (prev + 1) % filteredItems.length
+      prev === null ? null : (prev + 1) % filteredTiles.length
     );
-  }, [filteredItems.length]);
+  }, [filteredTiles.length]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (selectedItem && !dialog.open) {
+    if (selectedTile && !dialog.open) {
       dialog.showModal();
-    } else if (!selectedItem && dialog.open) {
+    } else if (!selectedTile && dialog.open) {
       dialog.close();
     }
-  }, [selectedItem]);
+  }, [selectedTile]);
 
   useEffect(() => {
-    if (!selectedItem) return undefined;
+    if (!selectedTile) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (event) => {
       if (event.key === 'ArrowLeft') {
@@ -92,8 +202,11 @@ export function Gallery() {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedItem, showPrev, showNext]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedTile, showPrev, showNext]);
 
   const handleBackdropClick = (event) => {
     if (event.target === dialogRef.current) {
@@ -106,229 +219,243 @@ export function Gallery() {
     closeModal();
   };
 
-  if (loading) {
-    return (
-      <>
-        <PageHero
-          eyebrow="Equipment & Systems Showcase"
-          title="Industrial Automation Gallery"
-          subtitle="Explore CNC controllers, drives, motors, automation spares, and industrial interlock systems supplied and integrated by ACE ASSOCIATES."
-          breadcrumbLabel="Gallery"
-        />
-        <section className="py-16 sm:py-20 bg-charcoal-50">
-          <Container>
-            <div className="flex min-h-[300px] items-center justify-center">
-              <LoadingState label="Loading gallery..." />
-            </div>
-          </Container>
-        </section>
-      </>
-    );
-  }
+  const handleDialogClose = () => {
+    if (selectedIndex !== null) setSelectedIndex(null);
+  };
 
-  if (error) {
-    return (
-      <>
-        <PageHero
-          eyebrow="Equipment & Systems Showcase"
-          title="Industrial Automation Gallery"
-          subtitle="Explore CNC controllers, drives, motors, automation spares, and industrial interlock systems supplied and integrated by ACE ASSOCIATES."
-          breadcrumbLabel="Gallery"
-        />
-        <section className="py-16 sm:py-20 bg-charcoal-50">
-          <Container>
-            <Card padding="lg" className="mt-10 text-center border-red-200 bg-red-50 text-red-900">
-              <p className="text-sm">{error}</p>
-            </Card>
-          </Container>
-        </section>
-      </>
-    );
-  }
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+    setSelectedIndex(null);
+  };
 
   return (
-    <>
-      <PageHero
+    <div className="ace-pub">
+      <PublicPageHero
         eyebrow="Equipment & Systems Showcase"
         title="Industrial Automation Gallery"
         subtitle="Explore CNC controllers, drives, motors, automation spares, and industrial interlock systems supplied and integrated by ACE ASSOCIATES."
         breadcrumbLabel="Gallery"
       />
 
-      <section className="py-16 sm:py-20 bg-charcoal-50">
-        <Container>
-          {error && (
-            <Card padding="md" className="mt-8 border-red-200 bg-red-50 text-red-900">
-              <p className="text-sm">{error}</p>
-            </Card>
-          )}
-
-          <SectionHeading
-            eyebrow="Categories"
-            title="Equipment & Automation Showcase"
-            subtitle="Click any photograph to view it in full detail."
-          />
-
-          <div
-            role="group"
-            aria-label="Filter gallery by category"
-            className="mt-6 flex flex-wrap gap-2"
-          >
-            <button
-              key="all"
-              type="button"
-              aria-pressed={activeCategory === 'all'}
-              onClick={() => {
-                setActiveCategory('all');
-                setSelectedIndex(null);
-              }}
-              className={`min-h-10 rounded-md px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
-                activeCategory === 'all'
-                  ? 'bg-brand-600 text-white shadow-xs'
-                  : 'border border-charcoal-300 bg-white text-charcoal-700 hover:border-brand-500 hover:text-brand-700'
-              }`}
-            >
-              All Images
-            </button>
-            {categories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                aria-pressed={activeCategory === category}
-                onClick={() => {
-                  setActiveCategory(category);
-                  setSelectedIndex(null);
-                }}
-                className={`min-h-10 rounded-md px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
-                  activeCategory === category
-                    ? 'bg-brand-600 text-white shadow-xs'
-                    : 'border border-charcoal-300 bg-white text-charcoal-700 hover:border-brand-500 hover:text-brand-700'
-                }`}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-
-          {filteredItems.length === 0 ? (
-            <Card padding="lg" className="mt-10 text-center">
+      <section className="relative overflow-hidden bg-[#fffaf5] py-20 sm:py-24">
+        <div
+          className="pointer-events-none absolute -left-40 top-24 h-96 w-96 rounded-full bg-[#fd5f04]/5 blur-3xl"
+          aria-hidden="true"
+        />
+        <Container className="relative">
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <PublicSectionHeading
+              eyebrow="Categories"
+              title="Equipment & Automation Showcase"
+              subtitle="Click any photograph to view it in full detail."
+            />
+            <div className="flex shrink-0 items-center gap-4 border-l-4 border-[#fd5f04] pl-5">
               <ImageIcon
-                className="mx-auto h-10 w-10 text-charcoal-400"
+                className="h-7 w-7 shrink-0 text-[#fd5f04]"
                 aria-hidden="true"
               />
-              <h2 className="mt-3 text-lg font-bold text-charcoal-950">
-                No images in this category yet
-              </h2>
-            </Card>
-          ) : (
-            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3 items-start">
-              {filteredItems.map((item, idx) => {
-                return (
-                  <Card
-                    key={item._id}
-                    padding="none"
-                    hoverable
-                    className="overflow-hidden group"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedIndex(idx)}
-                      aria-label={`View ${item.title} in lightbox`}
-                      className="block w-full text-left cursor-pointer"
-                    >
-                      <div
-                        className="relative w-full overflow-hidden border-b border-charcoal-200 bg-white p-3 sm:p-4 aspect-[3/4]"
-                      >
-                        {item.images && item.images[0] ? (
-                          <img
-                            src={item.images[0].url}
-                            alt={item.alt || item.title}
-                            loading={idx === 0 ? 'eager' : 'lazy'}
-                            className="h-full w-full object-contain"
-                          />
-                        ) : (
-                          <IndustrialImage
-                            src={null}
-                            alt={item.alt || item.title}
-                            loading={idx === 0 ? 'eager' : 'lazy'}
-                            className="h-full w-full object-contain"
-                          />
-                        )}
-                        <span className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-md bg-charcoal-950/80 text-white opacity-90 transition-opacity group-hover:opacity-100">
-                          <Maximize2 className="h-4 w-4" aria-hidden="true" />
-                        </span>
-                      </div>
-                      <div className="p-5 sm:p-6">
-                        <Badge variant="orange">{item.category}</Badge>
-                        <h2 className="mt-2.5 text-lg font-bold text-charcoal-950">
-                          {item.title}
-                        </h2>
-                        <p className="mt-1.5 text-sm leading-relaxed text-charcoal-600">
-                          {item.description}
-                        </p>
-                      </div>
-                    </button>
-                  </Card>
-                );
-              })}
+              <div className="flex flex-col gap-1">
+                <span className="ace-pub-display text-3xl font-bold leading-none text-[#1e2023]">
+                  {loading ? '—' : String(filteredTiles.length).padStart(2, '0')}
+                </span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#555555]">
+                  {activeCategory === 'all' ? 'Gallery Images' : 'In Category'}
+                </span>
+              </div>
             </div>
+          </div>
+
+          {loading ? (
+            <GallerySkeleton />
+          ) : error ? (
+            <GalleryStateCard
+              title="Unable to load the gallery"
+              message={
+                error ||
+                'Our gallery could not be loaded right now. Please try again in a moment.'
+              }
+              onRetry={reload}
+            />
+          ) : tiles.length === 0 ? (
+            <GalleryStateCard
+              title="No gallery images available yet"
+              message="Our equipment showcase is being updated. Please check back soon or contact us for more information."
+              onRetry={reload}
+            />
+          ) : (
+            <>
+              <div
+                role="group"
+                aria-label="Filter gallery by category"
+                className="mt-10 flex flex-wrap gap-2.5"
+              >
+                <button
+                  type="button"
+                  aria-pressed={activeCategory === 'all'}
+                  onClick={() => handleCategoryChange('all')}
+                  className="ace-pub-filter"
+                >
+                  All Images
+                  <span className="ace-pub-filter__count">{tiles.length}</span>
+                </button>
+                {categories.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    aria-pressed={activeCategory === category}
+                    onClick={() => handleCategoryChange(category)}
+                    className="ace-pub-filter"
+                  >
+                    {category}
+                    <span className="ace-pub-filter__count">
+                      {categoryCounts.get(category) || 0}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {filteredTiles.length === 0 ? (
+                <div className="mt-8 border border-[#1e2023]/10 bg-white p-8 text-center sm:p-12">
+                  <ImageIcon
+                    className="mx-auto h-10 w-10 text-[#1e2023]/25"
+                    aria-hidden="true"
+                  />
+                  <h2 className="mt-4 text-lg font-bold text-[#1e2023]">
+                    No images in this category yet
+                  </h2>
+                  <p className="mt-2 text-sm text-[#555555]">
+                    Explore the full collection of equipment and automation systems.
+                  </p>
+                  <div className="mt-6">
+                    <PublicButton
+                      variant="dark"
+                      icon={ChevronRight}
+                      onClick={() => handleCategoryChange('all')}
+                    >
+                      Show All Images
+                    </PublicButton>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {filteredTiles.map((tile, index) => (
+                    <Reveal key={tile.key} delay={(index % 3) * 90}>
+                      <article className="ace-pub-gallery-card group h-full">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedIndex(index)}
+                          aria-label={`View ${tile.title} in full size`}
+                          className="block h-full w-full cursor-pointer text-left"
+                        >
+                          <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f1f3f5]">
+                            <IndustrialImage
+                              src={tile.url || null}
+                              alt={tile.alt}
+                              loading={index < 3 ? 'eager' : 'lazy'}
+                              className="h-full w-full object-cover"
+                            />
+                            <div
+                              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a1119]/50 via-transparent to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+                              aria-hidden="true"
+                            />
+                            {tile.category && (
+                              <span className="absolute left-4 top-4 z-10 bg-[#fd5f04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white">
+                                {tile.category}
+                              </span>
+                            )}
+                            <span
+                              className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center border border-white/25 bg-[#0a1119]/75 text-white opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                              aria-hidden="true"
+                            >
+                              <Maximize2 className="h-4 w-4" />
+                            </span>
+                          </div>
+                          <div className="p-5 sm:p-6">
+                            <h2 className="text-lg font-bold leading-snug text-[#1e2023] transition-colors duration-300 group-hover:text-[#fd5f04]">
+                              {tile.title}
+                            </h2>
+                            {tile.description && (
+                              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#555555]">
+                                {tile.description}
+                              </p>
+                            )}
+                            <span className="mt-4 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#fd5f04]">
+                              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              View Full Size
+                            </span>
+                          </div>
+                        </button>
+                      </article>
+                    </Reveal>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </Container>
       </section>
 
-      {/* Accessible Modal Lightbox */}
       <dialog
         ref={dialogRef}
         aria-labelledby="lightbox-title"
         onClick={handleBackdropClick}
         onCancel={handleCancel}
-        className="m-auto w-full max-w-5xl rounded-xl border border-charcoal-700 bg-charcoal-950 p-0 text-white shadow-2xl backdrop:bg-charcoal-950/85"
+        onClose={handleDialogClose}
+        className="ace-pub-lightbox"
       >
-        {selectedItem && (
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between gap-4 border-b border-charcoal-800 px-5 py-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-brand-400">
-                  {selectedItem.category}
-                </p>
-                <h1 id="lightbox-title" className="text-base sm:text-lg font-bold text-white">
-                  {selectedItem.title}
-                </h1>
+        {selectedTile && (
+          <div className="flex max-h-[94dvh] flex-col">
+            <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4 sm:px-6">
+              <div className="min-w-0">
+                {selectedTile.category && (
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#ff792d]">
+                    {selectedTile.category}
+                  </p>
+                )}
+                <h2
+                  id="lightbox-title"
+                  className="mt-1 truncate text-base font-bold text-white sm:text-lg"
+                >
+                  {selectedTile.title}
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Close image lightbox"
                 autoFocus
-                className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-md text-charcoal-300 hover:bg-charcoal-800 hover:text-white cursor-pointer"
+                className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-[#fd5f04] hover:bg-[#fd5f04] hover:text-white"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="relative bg-white p-2 sm:p-4">
-              {selectedItem.images && selectedItem.images[0] ? (
+            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#05080c] p-3 sm:p-5">
+              {selectedTile.url ? (
                 <img
-                  src={selectedItem.images[0].url}
-                  alt={selectedItem.alt || selectedItem.title}
+                  key={selectedTile.key}
+                  src={selectedTile.url}
+                  alt={selectedTile.alt}
                   loading="eager"
-                  className="max-h-[72dvh] w-full object-contain"
+                  className="ace-pub-lightbox__img max-h-[68dvh] w-full object-contain"
                 />
               ) : (
                 <IndustrialImage
+                  key={selectedTile.key}
                   src={null}
-                  alt={selectedItem.alt || selectedItem.title}
+                  alt={selectedTile.alt}
                   loading="eager"
-                  className="max-h-[72dvh] w-full object-contain"
+                  className="ace-pub-lightbox__img h-[50dvh] w-full object-contain"
                 />
               )}
-              {filteredItems.length > 1 && (
+
+              {filteredTiles.length > 1 && (
                 <>
                   <button
                     type="button"
                     onClick={showPrev}
                     aria-label="Previous image"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-charcoal-950/80 text-white shadow-md hover:bg-brand-600 cursor-pointer"
+                    className="ace-pub-lightbox__nav absolute left-3 top-1/2 z-10 -translate-y-1/2 sm:left-5"
                   >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -336,7 +463,7 @@ export function Gallery() {
                     type="button"
                     onClick={showNext}
                     aria-label="Next image"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-charcoal-950/80 text-white shadow-md hover:bg-brand-600 cursor-pointer"
+                    className="ace-pub-lightbox__nav absolute right-3 top-1/2 z-10 -translate-y-1/2 sm:right-5"
                   >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -344,18 +471,20 @@ export function Gallery() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-charcoal-800 px-5 py-3 text-xs text-charcoal-300">
-              <p className="max-w-3xl">{selectedItem.description}</p>
-              <span className="shrink-0 font-semibold text-charcoal-400">
-                {selectedIndex + 1} / {filteredItems.length}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 px-5 py-3.5 sm:px-6">
+              <p className="max-w-3xl text-xs leading-relaxed text-white/65 sm:text-sm">
+                {selectedTile.description}
+              </p>
+              <span className="shrink-0 text-xs font-bold tracking-[0.12em] text-white/75">
+                {selectedIndex + 1} / {filteredTiles.length}
               </span>
             </div>
           </div>
         )}
       </dialog>
 
-      <CtaBanner />
-    </>
+      <CtaBanner variant="light" headingColor="#FFFFFF" />
+    </div>
   );
 }
 

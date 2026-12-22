@@ -10,6 +10,7 @@ export function CtaBanner({
   primaryLabel = 'Submit an Enquiry',
   primaryTo = '/enquiry',
   variant = 'dark',
+  headingColor,
 }) {
   const isLight = variant === 'light';
   const sectionClasses = isLight
@@ -29,7 +30,7 @@ export function CtaBanner({
             <p className="text-xs font-bold uppercase tracking-widest text-brand-400">
               {eyebrow}
             </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl" style={headingColor ? { color: headingColor } : undefined}>
               {title}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-charcoal-300 sm:text-base">
@@ -49,7 +50,7 @@ export function CtaBanner({
               className={
                 isLight
                   ? ''
-                  : 'border-charcoal-700 bg-charcoal-800 text-white hover:border-brand-500 hover:bg-charcoal-800 hover:text-brand-400'
+                  : 'border-charcoal-700 bg-[#fff4ed] text-white hover:border-brand-500 hover:bg-brand-600 hover:text-white'
               }
             >
               <Phone className="h-4 w-4" aria-hidden="true" />
