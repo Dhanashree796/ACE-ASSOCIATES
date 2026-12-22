@@ -35,10 +35,29 @@ export const signAccessToken = (user) => {
     {
       sub: user._id.toString(),
       role: user.role,
+      type: 'access',
     },
     secret,
     {
       expiresIn: env.jwtExpiresIn,
+      issuer: 'ace-associates-api',
+      audience: 'ace-associates-admin',
+    }
+  );
+};
+
+export const signRefreshToken = (user) => {
+  const secret = assertJwtSecret();
+  return jwt.sign(
+    {
+      sub: user._id.toString(),
+      role: user.role,
+      type: 'refresh',
+      version: user.refreshTokenVersion,
+    },
+    secret,
+    {
+      expiresIn: env.refreshTokenExpiresIn,
       issuer: 'ace-associates-api',
       audience: 'ace-associates-admin',
     }
@@ -51,6 +70,18 @@ export const verifyAccessToken = (token) => {
     issuer: 'ace-associates-api',
     audience: 'ace-associates-admin',
   });
+};
+
+export const verifyRefreshToken = (token) => {
+  const secret = assertJwtSecret();
+  return jwt.verify(token, secret, {
+    issuer: 'ace-associates-api',
+    audience: 'ace-associates-admin',
+  });
+};
+
+export const invalidateRefreshTokens = async (userId) => {
+  await User.findByIdAndUpdate(userId, { $inc: { refreshTokenVersion: 1 } });
 };
 
 const loginDiag = (message, meta = {}) => {
@@ -84,11 +115,13 @@ export const loginAdmin = async ({ email, password }) => {
     throw new ApiError(401, 'Invalid email or password');
   }
 
-  const token = signAccessToken(user);
+  const accessToken = signAccessToken(user);
+  const refreshToken = signRefreshToken(user);
   loginDiag('login success', { userId: user._id.toString() });
   return {
     user: toSafeUser(user),
-    token,
+    accessToken,
+    refreshToken,
   };
 };
 

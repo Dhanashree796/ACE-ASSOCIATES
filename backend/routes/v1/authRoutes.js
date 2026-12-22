@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { login, logout, me } from '../../controllers/authController.js';
+import { login, logout, me, refresh } from '../../controllers/authController.js';
 import { authenticate, authorize } from '../../middleware/auth.js';
 import { csrfOriginCheck, loginLimiter } from '../../middleware/security.js';
 import validateRequest from '../../middleware/validateRequest.js';
@@ -32,6 +32,8 @@ router.post(
 );
 
 router.post('/logout', csrfOriginCheck, logout);
+
+router.post('/refresh', csrfOriginCheck, refresh);
 
 router.get('/me', authenticate, authorize('admin'), me);
 

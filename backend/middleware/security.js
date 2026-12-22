@@ -31,6 +31,28 @@ export const apiLimiter = rateLimit({
   },
 });
 
+export const publicLimiter = rateLimit({
+  windowMs: env.rateLimitWindowMs,
+  limit: env.publicRateLimitMax ?? 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Too many requests. Please try again later.',
+  },
+});
+
+export const adminLimiter = rateLimit({
+  windowMs: env.rateLimitWindowMs,
+  limit: env.adminRateLimitMax ?? 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    status: 'error',
+    message: 'Too many requests. Please try again later.',
+  },
+});
+
 export const loginLimiter = rateLimit({
   windowMs: env.loginRateLimitWindowMs,
   limit: env.loginRateLimitMax,

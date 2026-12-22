@@ -60,6 +60,8 @@ export const env = {
     15 * 60 * 1000
   ),
   rateLimitMax: parsePositiveInt(process.env.RATE_LIMIT_MAX, 100),
+  publicRateLimitMax: parsePositiveInt(process.env.PUBLIC_RATE_LIMIT_MAX, 300),
+  adminRateLimitMax: parsePositiveInt(process.env.ADMIN_RATE_LIMIT_MAX, 300),
   loginRateLimitWindowMs: parsePositiveInt(
     process.env.LOGIN_RATE_LIMIT_WINDOW_MS,
     process.env.NODE_ENV === 'production' ? 15 * 60 * 1000 : 5 * 60 * 1000
@@ -70,6 +72,12 @@ export const env = {
   ),
   jwtSecret: process.env.JWT_SECRET?.trim() || '',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || '15m',
+  refreshTokenExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN?.trim() || '7d',
+  refreshCookieName: process.env.REFRESH_COOKIE_NAME?.trim() || 'ace_refresh_token',
+  refreshTokenCookieMaxAgeMs: parsePositiveInt(
+    process.env.REFRESH_TOKEN_COOKIE_MAX_AGE_MS,
+    7 * 24 * 60 * 60 * 1000
+  ),
   cookieName: process.env.AUTH_COOKIE_NAME?.trim() || 'ace_access_token',
   cookieMaxAgeMs: parsePositiveInt(
     process.env.AUTH_COOKIE_MAX_AGE_MS,

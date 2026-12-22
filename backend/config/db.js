@@ -16,6 +16,8 @@ export const configureDns = () => {
   if (dnsConfigured) return;
   dnsConfigured = true;
 
+  dns.setDefaultResultOrder('ipv4first');
+
   if (env.invalidDnsServers.length > 0) {
     console.warn(
       `[DNS] Ignoring invalid DNS_SERVERS entries: ${env.invalidDnsServers.join(', ')}`
