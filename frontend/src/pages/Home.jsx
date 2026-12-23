@@ -615,7 +615,7 @@ export function Home() {
         </Container>
       </section>
 
-      <CtaBanner />
+      <CtaBanner phoneLight />
     </>
   );
 }

@@ -11,6 +11,7 @@ export function CtaBanner({
   primaryTo = '/enquiry',
   variant = 'dark',
   headingColor,
+  phoneLight = false,
 }) {
   const isLight = variant === 'light';
   const sectionClasses = isLight
@@ -48,7 +49,7 @@ export function CtaBanner({
               variant="outline"
               size="lg"
               className={
-                isLight
+                isLight || phoneLight
                   ? ''
                   : 'border-charcoal-700 bg-[#fff4ed] text-white hover:border-brand-500 hover:bg-brand-600 hover:text-white'
               }
