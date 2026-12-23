@@ -479,6 +479,7 @@ export function CompanyProfile() {
                 tone="dark"
                 eyebrow="Infrastructure"
                 title="Technical Team & Capabilities"
+                titleColor="#F5F5F5"
                 subtitle="An experienced engineering team supporting machine building, retrofitting, and industrial control integration."
               />
 

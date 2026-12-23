@@ -4,6 +4,7 @@ export function PublicSectionHeading({
   subtitle,
   align = 'left',
   tone = 'light',
+  titleColor,
   className = '',
 }) {
   const centered = align === 'center';
@@ -22,7 +23,10 @@ export function PublicSectionHeading({
           {eyebrow}
         </p>
       )}
-      <h2 className={`ace-pub-title ${dark ? 'text-white' : 'text-[#1e2023]'}`}>
+      <h2
+        className={`ace-pub-title ${dark ? 'text-white' : 'text-[#1e2023]'}`}
+        style={titleColor ? { color: titleColor } : undefined}
+      >
         {title}
       </h2>
       {subtitle && (
