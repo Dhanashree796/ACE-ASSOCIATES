@@ -696,7 +696,7 @@ export function CompanyProfile() {
             </Container>
           </section>
 
-          <CtaBanner variant="light" />
+          <CtaBanner variant="light" headingColor="#FFFFFF" />
         </>
       )}
     </div>

@@ -128,7 +128,7 @@ export function Clients() {
         </Container>
       </section>
 
-      <CtaBanner />
+      <CtaBanner phoneLight />
     </>
   );
 }
