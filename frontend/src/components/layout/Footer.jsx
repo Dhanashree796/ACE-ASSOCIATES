@@ -17,7 +17,7 @@ export function Footer() {
           {/* Company Introduction */}
           <div className="space-y-4">
             <Link to="/" className="inline-block rounded-md">
-              <BrandLogo variant="dark" />
+              <BrandLogo variant="light" />
             </Link>
             <p className="text-sm leading-relaxed text-charcoal-300">
               {COMPANY_INFO.name} — {COMPANY_INFO.tagline}. Established in{' '}

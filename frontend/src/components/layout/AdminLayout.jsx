@@ -46,7 +46,7 @@ export function AdminLayout() {
       {/* Header */}
       <div className="flex h-16 items-center justify-between border-b border-charcoal-800 px-5 shrink-0">
         <Link to="/admin" className="rounded-md">
-          <BrandLogo variant="dark" />
+          <BrandLogo variant="light" />
         </Link>
         <button
           type="button"

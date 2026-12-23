@@ -74,7 +74,7 @@ export function AdminLogin() {
       <div className="mx-auto w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <Link to="/" className="mb-4 rounded-md">
-            <BrandLogo variant="dark" />
+            <BrandLogo variant="light" />
           </Link>
           <h1 className="text-2xl font-bold tracking-tight text-white">
             Administrator Sign In

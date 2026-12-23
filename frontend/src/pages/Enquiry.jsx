@@ -69,7 +69,7 @@ export function Enquiry() {
                             <a
                               key={phone}
                               href={`tel:${phone}`}
-                              className="block text-sm font-semibold text-[#17202c] transition-colors hover:text-[#c2410c]"
+                              className="block text-sm font-bold text-[#17202c] transition-colors hover:text-[#c2410c]"
                             >
                               {phone}
                             </a>

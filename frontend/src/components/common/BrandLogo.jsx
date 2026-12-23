@@ -1,25 +1,25 @@
-import aceLogo from '../../assets/logo.png';
+import logoDark from '../../assets/logo.png';
+import logoLight from '../../assets/logo-light.png';
 
-export function BrandLogo({ className = '', variant = 'light' }) {
-  const isDarkSurface = variant === 'dark';
+/**
+ * BrandLogo
+ * variant:
+ *   "dark"  -> logo.png (dark text, for light/white backgrounds, e.g. navbar)
+ *   "light" -> logo-light.png (white text, for dark backgrounds, e.g. footer/sidebar)
+ *   "auto"  -> uses the `dark` boolean prop (true = dark background => light logo)
+ */
+export function BrandLogo({ variant = 'auto', dark = false, className = '', ...rest }) {
+  const useLight = variant === 'light' || (variant === 'auto' && dark === true);
+  const src = useLight ? logoLight : logoDark;
 
-  const image = (
+  return (
     <img
-      src={aceLogo}
-      alt="ACE ASSOCIATES – Industrial Automation Solution"
+      src={src}
+      alt="ACE ASSOCIATES"
       className={`h-9 w-auto object-contain sm:h-11 ${className}`.trim()}
+      {...rest}
     />
   );
-
-  if (isDarkSurface) {
-    return (
-      <span className="inline-flex items-center rounded-md px-2.5 py-1.5 shadow-xs">
-        {image}
-      </span>
-    );
-  }
-
-  return image;
 }
 
 export default BrandLogo;

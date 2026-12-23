@@ -55,7 +55,7 @@ export function MobileNavigation({ isOpen, onClose }) {
     >
       <div className="ml-auto flex h-full w-full max-w-xs flex-col bg-white shadow-2xl sm:max-w-sm">
         <div className="flex items-center justify-between border-b border-charcoal-200 px-5 py-4">
-          <BrandLogo />
+          <BrandLogo variant="dark" />
           <button
             type="button"
             onClick={onClose}
